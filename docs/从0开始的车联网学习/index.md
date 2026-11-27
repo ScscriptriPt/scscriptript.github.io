@@ -35,4 +35,4 @@
 
 5. 实操 [ICSim](https://github.com/zombieCraig/ICSim)：ICSim 是一个新手入门的，类似于闯关游戏的学习项目。`./icsim vcan0` 会配置一个图形化仪表盘， `./controls vcan0` 会发送数据包然后操作仪表盘上的数据，就像一台真车在面前一样。用户的任务是破解众多 CAN 数据包中，哪个数据包，以及这个数据包中的哪个字节真的起到了某个作用，例如关上车门，改变速度等。难度分为tier0-tier3，默认为 tier1。做这个实验之前，可以准备一个便宜的游戏手柄，你读了《The Car Hacker's Handbook》会懂我是什么意思
 
-6. [CaringCaribou 的免硬件演练链](https://github.com/CaringCaribou/caringcaribou)：可以理解为 ICSim 的进阶升级版，对 CAN 总线进行安全测试和诊断分析。listener 扫 ID → uds discovery 定位 0x7e0/0x7e8 → 扫服务 → xcp dump 读内存
+6. [CaringCaribou 软件实验](https://github.com/CaringCaribou/caringcaribou)：可以理解为 ICSim 的进阶升级版，对 CAN 总线进行安全测试和诊断分析。listener 扫 ID → uds discovery 定位 0x7e0/0x7e8 → 扫服务 → xcp dump 读内存。CaringCaribou 实验可以分为两部分：软件和硬件，软件只要机器就能做。但是由于没有响应数据包的单元，需要让 Agent 来写一个接受到数据包并返回响应的 Python 脚本来模拟 ECU，可以叫 ecu_simulator.py。硬件实验在 Month1 大概率是做不了的。光有 CANable 不够，还需要一个真正的 ECU，经过 CANable 转接后才能做。或者像 Month2 中那样，利用收发器模块，搭建一个 “伪台架”

@@ -166,10 +166,6 @@ nav:
           - 开发工具与框架: 计算机时代/资源/开发工具与框架.md
   - 安全时代:
       - 安全时代/index.md
-  - 从零开始的Agent学习:
-      - 从零开始的Agent学习/index.md
-      - 从零开始的Agent学习/practical-guide.md
-      - 从零开始的Agent学习/building-agents.md
   - 安全资源集合:
       - intro: 安全资源集合/index.md
       - 靶场与平台:
@@ -187,6 +183,11 @@ nav:
   - 从0开始的车联网学习:
       - 从0开始的车联网学习/index.md
       - python-can 库说明: 从0开始的车联网学习/python-can库说明.md
+  - 从零开始的Agent学习:
+      - 从零开始的Agent学习/index.md
+      - 00 Agent 开发与应用开发学习路线: 从零开始的Agent学习/00-agent-learning-roadmap.md
+      - 从零开始的Agent学习/practical-guide.md
+      - 从零开始的Agent学习/building-agents.md
 
 extra_css:
   - stylesheets/custom.css

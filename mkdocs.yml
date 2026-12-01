@@ -166,6 +166,10 @@ nav:
           - 开发工具与框架: 计算机时代/资源/开发工具与框架.md
   - 安全时代:
       - 安全时代/index.md
+  - 从零开始的Agent学习:
+      - 从零开始的Agent学习/index.md
+      - 从零开始的Agent学习/practical-guide.md
+      - 从零开始的Agent学习/building-agents.md
   - 安全资源集合:
       - intro: 安全资源集合/index.md
       - 靶场与平台:

@@ -103,6 +103,8 @@ exclude_docs: |
   缺德时代/智商下线/傻子与达克效应.md
   AGI时代/AI妙用——不只是coding/1-管理你的系统.md
   安全资源集合/template.md
+  从零开始的Agent学习/practical-guide.md
+  从零开始的Agent学习/building-agents.md
 
 extra:
   social:
@@ -186,8 +188,7 @@ nav:
   - 从零开始的Agent学习:
       - 从零开始的Agent学习/index.md
       - 00 Agent 开发与应用开发学习路线: 从零开始的Agent学习/00-agent-learning-roadmap.md
-      - 从零开始的Agent学习/practical-guide.md
-      - 从零开始的Agent学习/building-agents.md
+      - 01 如何构建一个 Agent: 从零开始的Agent学习/01-how-to-build-an-agent.md
 
 extra_css:
   - stylesheets/custom.css

@@ -4,5 +4,4 @@
 
 [00 Agent 开发与应用开发学习路线](00-agent-learning-roadmap.md)
 
-1. [设计可靠的 AI Agent](practical-guide.md)。从任务边界和完成条件入手，理解工具、编排和护栏。
-2. [给 Agent 接上工具](building-agents.md)。用活动筹备助手串起函数调用、状态管理、追踪和评测。
+[01 如何构建一个 Agent](01-how-to-build-an-agent.md)

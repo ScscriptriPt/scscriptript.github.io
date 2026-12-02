@@ -189,7 +189,21 @@ nav:
       - python-can 库说明: 从0开始的车联网学习/python-can库说明.md
   - 从零开始的Agent学习:
       - 从零开始的Agent学习/index.md
-      - 00 Agent 开发与应用开发学习路线: 从零开始的Agent学习/00-agent-learning-roadmap.md
+      - 00 Agent 开发与应用开发学习路线:
+          - 从零开始的Agent学习/00-agent-learning-roadmap/index.md
+          - 01-祛魅: 从零开始的Agent学习/00-agent-learning-roadmap/01-祛魅.md
+          - 02-两条线-造引擎还是做产品: 从零开始的Agent学习/00-agent-learning-roadmap/02-两条线-造引擎还是做产品.md
+          - 03-12周路线总览: 从零开始的Agent学习/00-agent-learning-roadmap/03-12周路线总览.md
+          - 04-分阶段详解: 从零开始的Agent学习/00-agent-learning-roadmap/04-分阶段详解.md
+          - 05-项目库: 从零开始的Agent学习/00-agent-learning-roadmap/05-项目库.md
+          - 06-资源清单: 从零开始的Agent学习/00-agent-learning-roadmap/06-资源清单.md
+          - 07-框架选型: 从零开始的Agent学习/00-agent-learning-roadmap/07-框架选型.md
+          - 08-应用开发检查表: 从零开始的Agent学习/00-agent-learning-roadmap/08-应用开发检查表.md
+          - 09-常见坑: 从零开始的Agent学习/00-agent-learning-roadmap/09-常见坑.md
+          - 10-自测: 从零开始的Agent学习/00-agent-learning-roadmap/10-自测.md
+          - 11-术语表: 从零开始的Agent学习/00-agent-learning-roadmap/11-术语表.md
+          - 12-如果只做三件事: 从零开始的Agent学习/00-agent-learning-roadmap/12-如果只做三件事.md
+          - 13-参考资料: 从零开始的Agent学习/00-agent-learning-roadmap/13-参考资料.md
       - 01 OA-practical-guide-to-building-agents: 从零开始的Agent学习/01-practical-guide-to-building-agents.md
       - 02 AN-building-effective-agents: 从零开始的Agent学习/02-building-effective-agents.md
       - 03 OA-how-to-build-an-agent: 从零开始的Agent学习/03-how-to-build-an-agent.md

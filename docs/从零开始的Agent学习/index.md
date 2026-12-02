@@ -2,7 +2,7 @@
 
 从一个具体任务开始，依次了解什么时候需要 Agent、怎样给它接上工具，以及如何检查它做得怎么样。
 
-[00 Agent 开发与应用开发学习路线](00-agent-learning-roadmap.md)
+[00 Agent 开发与应用开发学习路线](00-agent-learning-roadmap/index.md)
 
 [01 OA-practical-guide-to-building-agents](01-practical-guide-to-building-agents.md)
 

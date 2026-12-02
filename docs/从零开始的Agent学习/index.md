@@ -4,4 +4,8 @@
 
 [00 Agent 开发与应用开发学习路线](00-agent-learning-roadmap.md)
 
-[01 OA-how-to-build-an-agent](01-how-to-build-an-agent.md)
+[01 OA-practical-guide-to-building-agents](01-practical-guide-to-building-agents.md)
+
+[02 AN-building-effective-agents](02-building-effective-agents.md)
+
+[03 OA-how-to-build-an-agent](03-how-to-build-an-agent.md)

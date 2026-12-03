@@ -46,7 +46,7 @@
 
 Agent 系统的基本构件是一个经过能力增强的 LLM，增强手段包括检索、工具和记忆。我们当前的模型能够主动使用这些能力——自己生成搜索查询、选择合适的工具、决定保留哪些信息。
 
-![增强型 LLM](https://assets.claude.com/bba3d0e7336751fea8440726d52709047334962d.png?w=2560&q=70&fm=webp&fit=max)
+![增强型 LLM](../assets/从零开始的Agent学习/02-building-effective-agents/01.png)
 
 增强型 LLM
 
@@ -58,7 +58,7 @@ Agent 系统的基本构件是一个经过能力增强的 LLM，增强手段包�
 
 提示链把一个任务分解为一系列步骤，每次 LLM 调用处理上一步的输出。你可以在任意中间步骤加上程序化检查（见下图中的"gate"）以确保流程没有偏离正轨。
 
-![提示链工作流](https://assets.claude.com/430f593e41769039c477d3e4d6222dc9ad304816.png?w=2560&q=70&fm=webp&fit=max)
+![提示链工作流](../assets/从零开始的Agent学习/02-building-effective-agents/02.png)
 
 提示链工作流
 
@@ -73,7 +73,7 @@ Agent 系统的基本构件是一个经过能力增强的 LLM，增强手段包�
 
 路由对输入进行分类，并将其导向专门的后续任务。这种工作流支持关注点分离（separation of concerns），可以构建更专门的提示词。没有这个工作流时，针对某一类输入的优化可能损害其他输入上的表现。
 
-![路由工作流](https://assets.claude.com/65050af354d6cb7a930735dc3c6f6e693b9385a4.png?w=2560&q=70&fm=webp&fit=max)
+![路由工作流](../assets/从零开始的Agent学习/02-building-effective-agents/03.png)
 
 路由工作流
 
@@ -91,7 +91,7 @@ LLM 有时可以并行处理同一任务，其输出再由程序聚合。这种�
 *   **分段（Sectioning）**：把任务拆分为相互独立的子任务并行运行。
 *   **投票（Voting）**：同一任务运行多次，获得多样化输出。
 
-![并行化工作流](https://assets.claude.com/1ac29508ce49cac6f58ec37dd360982dd618cbaa.png?w=2560&q=70&fm=webp&fit=max)
+![并行化工作流](../assets/从零开始的Agent学习/02-building-effective-agents/04.png)
 
 并行化工作流
 
@@ -110,7 +110,7 @@ LLM 有时可以并行处理同一任务，其输出再由程序聚合。这种�
 
 在编排器-工作者工作流中，一个中心 LLM 动态地分解任务，将子任务委派给工作者 LLM，并综合它们的结果。
 
-![编排器-工作者工作流](https://assets.claude.com/c8fc5373e187c2e37ab755fac1cf82b3bf366718.png?w=2560&q=70&fm=webp&fit=max)
+![编排器-工作者工作流](../assets/从零开始的Agent学习/02-building-effective-agents/05.png)
 
 编排器-工作者工作流
 
@@ -125,7 +125,7 @@ LLM 有时可以并行处理同一任务，其输出再由程序聚合。这种�
 
 在评估器-优化器工作流中，一次 LLM 调用生成回复，另一次 LLM 调用在循环中提供评估和反馈。
 
-![评估器-优化器工作流](https://assets.claude.com/4b2dd710371f70a2380356de4ee3ebbf902f319c.png?w=2560&q=70&fm=webp&fit=max)
+![评估器-优化器工作流](../assets/从零开始的Agent学习/02-building-effective-agents/06.png)
 
 评估器-优化器工作流
 
@@ -142,7 +142,7 @@ LLM 有时可以并行处理同一任务，其输出再由程序聚合。这种�
 
 Agent 可以处理复杂的任务，但其实现往往很简单——通常就是一个 LLM 在循环中依据环境反馈来使用工具。因此，精心设计工具集及其文档至关重要。我们在附录二（"Prompt Engineering your Tools"）中展开介绍工具开发的最佳实践。
 
-![自主 Agent](https://assets.claude.com/ecba32d35b19d94e892c3c89c3bf59b130e25eb0.png?w=2560&q=70&fm=webp&fit=max)
+![自主 Agent](../assets/从零开始的Agent学习/02-building-effective-agents/07.png)
 
 自主 Agent
 
@@ -157,7 +157,7 @@ Agent 的自主特性意味着更高的成本，以及错误累积（compounding
 *   一个用于完成 [SWE-bench 任务](https://www.anthropic.com/research/swe-bench-sonnet)的编程 Agent——这类任务需要根据任务描述对许多文件进行编辑；
 *   我们的["computer use"参考实现](https://github.com/anthropics/anthropic-quickstarts/tree/main/computer-use-demo)——Claude 通过操作电脑来完成任务。
 
-![编程 Agent 的高层流程](https://assets.claude.com/41f764808903bc7f18215b43f04e3ed4fc72e2ca.png?w=2560&q=70&fm=webp&fit=max)
+![编程 Agent 的高层流程](../assets/从零开始的Agent学习/02-building-effective-agents/08.png)
 
 编程 Agent 的高层流程
 

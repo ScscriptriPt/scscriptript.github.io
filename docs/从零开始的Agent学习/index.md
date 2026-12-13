@@ -9,3 +9,9 @@
 [02 AN-building-effective-agents](02-building-effective-agents.md)
 
 [03 OA-how-to-build-an-agent](03-how-to-build-an-agent.md)
+
+[04 OA-codex-agent-loop](04-codex-agent-loop.md)
+
+[05 AN-writing-tools-for-agents](05-writing-tools-for-agents.md)
+
+[06 AN-effective-context-engineering](06-effective-context-engineering.md)

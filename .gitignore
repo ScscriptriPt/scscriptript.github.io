@@ -4,6 +4,9 @@
 /se-metadata.json
 /.obsidian/
 
+# 再也不见
+/docs/安全时代/
+
 # MkDocs 构建产物与本地缓存
 /site/
 /.cache/

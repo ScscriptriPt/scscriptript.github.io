@@ -18,7 +18,7 @@
 
 ![提示工程与上下文工程的对比](../assets/从零开始的Agent学习/effective-context-engineering/01.png)
 
-与写一段提示词这种一次性任务不同，上下文工程是迭代式的：每次我们决定往模型里传什么，都会发生一轮策划。
+*与写一段提示词这种一次性任务不同，上下文工程是迭代式的：每次我们决定往模型里传什么，都会发生一轮策划。*
 
 ## 为什么上下文工程对构建强大的 Agent 至关重要
 
@@ -42,7 +42,7 @@
 
 ![在上下文工程过程中校准系统提示词](../assets/从零开始的Agent学习/effective-context-engineering/02.png)
 
-光谱的一端是脆弱的 if-else 硬编码式提示词，另一端是过于宽泛或错误假设共享上下文的提示词。
+*光谱的一端是脆弱的 if-else 硬编码式提示词，另一端是过于宽泛或错误假设共享上下文的提示词。*
 
 我们建议把提示词组织成清晰的区块（比如 `<background_information>`、`<instructions>`、`## Tool guidance`、`## Output description` 等），并使用 XML 标签或 Markdown 标题等手段来划分区块，不过随着模型能力增强，提示词的具体格式可能变得越来越不重要。
 
@@ -104,7 +104,7 @@
 
 在上下文重置之后，Agent 读自己的笔记，继续耗时数小时的训练序列或地下城探索。这种跨越摘要步骤的连贯性，使得那些仅靠把全部信息塞进 LLM 上下文窗口根本不可能实现的长时程策略成为可能。
 
-作为 [Sonnet 4.5](https://www.anthropic.com/effective-context-engineering-for-ai-agents) 发布的一部分，我们在 Claude 开发者平台上以公测（public beta）形式发布了[记忆工具（memory tool）](http://anthropic.com/news/context-management)，通过基于文件的系统，让在上下文窗口之外存储和查阅信息变得更加容易。这让 Agent 能够随时间积累知识库、跨会话维持项目状态，并在不把一切留在上下文中的情况下引用先前的工作。
+作为 [Sonnet 4.5](https://www.anthropic.com/news/claude-sonnet-4-5) 发布的一部分，我们在 Claude 开发者平台上以公测（public beta）形式发布了[记忆工具（memory tool）](https://www.anthropic.com/news/context-management)，通过基于文件的系统，让在上下文窗口之外存储和查阅信息变得更加容易。这让 Agent 能够随时间积累知识库、跨会话维持项目状态，并在不把一切留在上下文中的情况下引用先前的工作。
 
 #### 子 Agent 架构
 

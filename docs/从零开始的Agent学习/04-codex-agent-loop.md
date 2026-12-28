@@ -16,7 +16,7 @@
 
 每个 AI Agent 的核心都有一个所谓的"agent 循环"。它的简化示意如下：
 
-![标题为"Agent 循环"的示意图：展示 AI 系统如何接收用户请求、调用工具、观察结果、更新计划并返回输出。箭头连接用户输入、模型推理、工具动作与最终响应等步骤。](../assets/从零开始的Agent学习/codex-agent-loop/01.svg)
+![Agent 循环示意图](../assets/从零开始的Agent学习/codex-agent-loop/01.svg)
 
 首先，agent 获取用户的 _输入（input）_，并将其纳入为模型准备的一组文本指令——也就是 _提示词（prompt）_。
 
@@ -32,7 +32,7 @@
 
 图中从 _用户输入_ 到 _agent 响应_ 的这段旅程，称为对话的一个 _回合（turn）_（在 Codex 中称为一个线程，thread）。尽管这一个 _对话回合_ 内部可能包含 **模型推理** 与 **工具调用** 之间的多次迭代。每当你向已有对话发送新消息时，对话历史都会作为新回合提示词的一部分被一并带上，其中包含之前各回合的消息和工具调用：
 
-![标题为"多回合 Agent 循环"的示意图：展示 AI Agent 如何迭代地接收用户输入、生成动作、查询工具、更新状态并返回结果。包含带标签的步骤、箭头以及示例工具输出，说明 agent 的推理循环。](../assets/从零开始的Agent学习/codex-agent-loop/02.svg)
+![多回合 Agent 循环示意图](../assets/从零开始的Agent学习/codex-agent-loop/02.svg)
 
 这意味着随着对话增长，用于模型采样的提示词长度也在增长。这个长度很关键，因为每个模型都有一个 _上下文窗口（context window）_，即单次推理调用能使用的最大 token 数。注意，这个窗口同时包含输入 _和_ 输出 token。可以想见，agent 可能在单个回合里发起数百次工具调用，从而耗尽上下文窗口。正因如此，_上下文窗口管理_ 是 agent 的众多职责之一。下面我们就来看看 Codex 是如何运行 agent 循环的。
 
@@ -185,7 +185,7 @@ Codex 构建好要发给 Responses API 的完整 JSON 请求体后，便发起 H
 
 当 OpenAI 的 Responses API 服务端收到请求后，它会依据这份 JSON 推导出给模型的提示词，方式如下（当然，Responses API 的自定义实现也可以做出不同选择）：
 
-![快照示意图：展示 agent 循环中的单个步骤。用户请求进入模型，模型产出一条思考（thought）、一个带工具名的动作（action）以及工具输入（tool input），高亮显示调用工具之前的这个中间推理步骤。](../assets/从零开始的Agent学习/codex-agent-loop/03.svg)
+![快照 1：服务端依据 JSON 请求体推导出的提示词（首次推理）](../assets/从零开始的Agent学习/codex-agent-loop/03.svg)
 
 可以看到，提示词中前三个条目的顺序由服务端而非客户端决定。不过在这三个条目里，只有 _system 消息_ 的内容也由服务端控制，因为 `tools` 和 `instructions` 都由客户端决定。紧随其后的就是 JSON 请求体中的 `input`，共同构成完整提示词。
 
@@ -236,7 +236,7 @@ Codex [消费这个事件流](https://github.com/openai/codex/blob/2a68b74b9bf16
 
 于是，后续查询中用于模型采样的提示词就变成这样：
 
-![标注为"Snapshot 2"的示意图：展示一次工具调用之后的 agent 状态。模型收到工具观察结果（observation），产出新的思考与动作。箭头连接输入、观察与输出，说明 agent 如何迭代其推理循环。](../assets/从零开始的Agent学习/codex-agent-loop/04.svg)
+![快照 2：工具调用结果追加后的提示词](../assets/从零开始的Agent学习/codex-agent-loop/04.svg)
 
 特别值得注意的是：旧提示词是新提示词的_精确前缀（exact prefix）_。这是有意为之，因为它能让后续请求高效得多——我们可以借此利用 _提示词缓存（prompt caching）_（下一节谈性能时会详述）。
 
@@ -277,7 +277,7 @@ data: {"type":"response.completed","response":{...}}
 
 同样，由于对话在延续，我们发给 Responses API 的 `input` 长度持续增加：
 
-![标注为"Snapshot 3"的示意图：展示 agent 循环的最后阶段。收到工具结果后，模型生成结论性思考与返回给用户的最终回答。箭头说明从工具输出到完成响应的转换。](../assets/从零开始的Agent学习/codex-agent-loop/05.svg)
+![快照 3：回合结束时的完整提示词](../assets/从零开始的Agent学习/codex-agent-loop/05.svg)
 
 接下来看看这个不断增长的提示词对性能意味着什么。
 

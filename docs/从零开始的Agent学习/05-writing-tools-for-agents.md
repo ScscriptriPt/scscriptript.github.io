@@ -20,9 +20,9 @@
 *   针对 token 效率优化工具的响应
 *   对工具的描述和规约做提示工程
 
-![这张图描绘了工程师如何使用 Claude Code 来评估 Agent 工具的有效性](../assets/从零开始的Agent学习/writing-tools-for-agents/01.png)
+![构建评估体系并用 Claude Code 自动优化工具](../assets/从零开始的Agent学习/writing-tools-for-agents/01.png)
 
-构建一个评估体系，你可以系统地度量工具的性能，还可以用 Claude Code 针对该评估自动优化工具。
+*构建一个评估体系，你可以系统地度量工具的性能，还可以用 Claude Code 针对该评估自动优化工具。*
 
 ## 什么是工具？
 
@@ -59,7 +59,7 @@
 
 ![这张图表测量了人工编写与 Claude 优化的 Slack MCP 服务器在测试集上的准确率](../assets/从零开始的Agent学习/writing-tools-for-agents/02.png)
 
-我们内部 Slack 工具在保留测试集（held-out test set）上的表现
+*我们内部 Slack 工具在保留测试集（held-out test set）上的表现*
 
 #### 生成评估任务
 
@@ -93,7 +93,7 @@
 
 ![这张图表测量了人工编写与 Claude 优化的 Asana MCP 服务器在测试集上的准确率](../assets/从零开始的Agent学习/writing-tools-for-agents/03.png)
 
-我们内部 Asana 工具在保留测试集上的表现
+*我们内部 Asana 工具在保留测试集上的表现*
 
 #### 分析结果
 
@@ -174,7 +174,7 @@ enum ResponseFormat {
 
 ![这段代码截图展示了一个简洁的工具响应](../assets/从零开始的Agent学习/writing-tools-for-agents/05.png)
 
-Slack 的会话帖（thread）和帖子回复由唯一的 `thread_ts` 标识，获取帖子回复时需要它。`thread_ts` 和其他 ID（`channel_id`、`user_id`）可以从 `"detailed"` 工具响应中取得，以支持需要这些 ID 的后续工具调用。`"concise"` 工具响应只返回帖子内容、不含 ID。在这个例子中，使用 `"concise"` 响应大约节省了三分之二的 token。
+Slack 的会话帖（thread）和帖子回复由唯一的 `thread_ts` 标识，获取帖子回复时需要它。`thread_ts` 和其他 ID（`channel_id`、`user_id`）可以从 `"detailed"` 工具响应中取得，以支持需要这些 ID 的后续工具调用。`"concise"` 工具响应只返回帖子内容、不含 ID。在这个例子中，使用 `"concise"` 响应大约只用了三分之一的 token。
 
 甚至你的工具响应结构——比如 XML、JSON 或 Markdown——也会影响评估表现：没有放之四海而皆准的方案。这是因为 LLM 是基于 next-token 预测训练的，在与训练数据匹配的格式上往往表现更好。最优的响应结构因任务和 Agent 而异，我们鼓励你根据自己的评估选择最佳响应结构。
 
@@ -198,7 +198,7 @@ Slack 的会话帖（thread）和帖子回复由唯一的 `thread_ts` 标识，�
 
 ![这张图展示了一个有帮助的错误响应示例](../assets/从零开始的Agent学习/writing-tools-for-agents/08.png)
 
-工具的截断与错误响应可以引导 Agent 采用更节省 token 的工具使用行为（如使用过滤器或分页），或给出正确格式的工具输入示例。
+*工具的截断与错误响应可以引导 Agent 采用更节省 token 的工具使用行为（如使用过滤器或分页），或给出正确格式的工具输入示例。*
 
 ### 为你的工具描述做提示工程
 

@@ -197,10 +197,17 @@ nav:
           - 13-参考资料: 从零开始的Agent学习/00-agent-learning-roadmap/13-参考资料.md
       - 01 OA-practical-guide-to-building-agents: 从零开始的Agent学习/01-practical-guide-to-building-agents.md
       - 02 AN-building-effective-agents: 从零开始的Agent学习/02-building-effective-agents.md
-      - 03 OA-how-to-build-an-agent: 从零开始的Agent学习/03-how-to-build-an-agent.md
+      - 03 AMP-how-to-build-an-agent: 从零开始的Agent学习/03-how-to-build-an-agent.md
       - 04 OA-codex-agent-loop: 从零开始的Agent学习/04-codex-agent-loop.md
       - 05 AN-writing-tools-for-agents: 从零开始的Agent学习/05-writing-tools-for-agents.md
       - 06 AN-effective-context-engineering: 从零开始的Agent学习/06-effective-context-engineering.md
+      - 07 MA-manus-context-engineering: 从零开始的Agent学习/07-manus-context-engineering.md
+      - 08 AN-effective-harnesses: 从零开始的Agent学习/08-effective-harnesses.md
+      - 09 AN-demystifying-evals: 从零开始的Agent学习/09-demystifying-evals.md
+      - 10 AN-claude-code-sandboxing: 从零开始的Agent学习/10-claude-code-sandboxing.md
+      - 11 CG-dont-build-multi-agents: 从零开始的Agent学习/11-dont-build-multi-agents.md
+      - 12 AN-multi-agent-research-system: 从零开始的Agent学习/12-multi-agent-research-system.md
+      - Anthropic 学习资源清单: 从零开始的Agent学习/anthropic-engineering-resources.md
 
 extra_css:
   - stylesheets/custom.css

@@ -1,10 +1,11 @@
-# 03 OA-how-to-build-an-agent
+# 03 AMP-how-to-build-an-agent
 
 > 原文：[How to Build an Agent](https://ampcode.com/notes/how-to-build-an-agent)
 
 *Thorsten Ball // 2025 年 4 月 15 日*
 
-或者说：皇帝的新衣
+> 在我阅读这篇文章时，只有这样一个想法：作者大脑的语言中枢有病
+
 
 构建一个功能完备、能编辑代码的 Agent（智能体）并没有多难。
 
@@ -23,7 +24,7 @@
 *   [Go](https://go.dev/)
 *   一个 [Anthropic API key](https://console.anthropic.com/settings/keys)，设置为环境变量 `ANTHROPIC_API_KEY`
 
-## 铅笔拿出来！
+## Pencil Out!
 
 直接开干，四条简单命令建好一个新的 Go 项目：
 
@@ -386,7 +387,7 @@ func main() {
 }
 ```
 
-是时候试了！
+是时候试试看了！
 
 ```
 $ go run main.go
@@ -509,7 +510,7 @@ Claude: Great! I've found the riddle. The answer to the riddle is: **A horse** T
 You:
 ```
 
-让我们深吸一口气，一起说出来。准备好了吗？开始：_我勒个去（holy shit）_。你只是给了它一个工具，它就……_在认为有帮助的时候用上了_。记住：我们可没说过任何"如果用户问你关于文件的事，就去读文件"。也没说过"如果某个东西看起来像文件名，就想办法读它"。没有，完全没有。我们只是说"帮我解决这个文件里的东西"，然后 Claude 就意识到它可以读这个文件来回答问题，随即就动手了。
+让我们深吸一口气，一起说出来。准备好了吗？开始：holy shit。你只是给了它一个工具，它就……在认为有帮助的时候用上了。记住：我们可没说过任何"如果用户问你关于文件的事，就去读文件"。也没说过"如果某个东西看起来像文件名，就想办法读它"。没有，完全没有。我们只是说"帮我解决这个文件里的东西"，然后 Claude 就意识到它可以读这个文件来回答问题，随即就动手了。
 
 当然，我们_可以_写得很具体、使劲把它往某个工具上推，但它基本上全靠自己就能做到：
 

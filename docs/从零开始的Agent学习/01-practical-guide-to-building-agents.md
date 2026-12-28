@@ -161,7 +161,7 @@ search_agent = Agent(
 
 单个 Agent 可以通过渐进地添加工具来处理许多任务，这样复杂性可控，评估和维护也更简单。每新增一个工具都会扩展它的能力，而不必过早地去编排多个 Agent。
 
-![单 Agent 系统架构图](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/01-BuildingAgents_Media.png)
+![单 Agent 系统架构：模型（Instructions）、工具（Tools）、护栏（Guardrails）与钩子（Hooks）围绕 Agent 的输入输出](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/01.png)
 
 每种编排方法都需要"运行（run）"的概念：通常实现为一个循环，让 Agent 一直运转直到达到退出条件。常见的退出条件包括：工具调用、某种结构化输出、错误，或达到最大轮数。
 
@@ -213,7 +213,7 @@ Agents.run(agent, [UserMessage("What's the capital of the USA?")])
 
 Manager 模式让一个中心 LLM——"管理者"——通过工具调用无缝编排一张专职 Agent 网络。管理者不会失控或丢失上下文，而是在正确的时机把任务智能地委派给合适的 Agent，并毫不费力地把结果综合成一次连贯的交互。这保证了流畅、统一的用户体验，专职能力随取随用。
 
-![Manager 模式流程图](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/02-Manager_Pattern_MEDIA.png)
+![Manager 模式：管理者 Agent 将翻译任务作为工具调用分派给西班牙语、法语、意大利语 Agent](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/02.png)
 
 这种模式适合你只希望由一个 Agent 控制工作流执行、并直接面向用户的场景。
 
@@ -264,7 +264,7 @@ async def main():
 
 在去中心化模式中，Agent 之间可以"交接（handoff）"工作流的执行权。交接是一种单向转移，允许一个 Agent 把任务委派给另一个 Agent。在 Agents SDK 中，交接是一种工具，也就是一个函数。当某个 Agent 调用了交接函数，我们立即在被交接到的新 Agent 上开始执行，同时把最新的对话状态一并转移过去。
 
-![去中心化模式流程图](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/03-Decentralized_Pattern.png)
+![去中心化模式：分诊 Agent 将用户请求交接给销售、订单等专职 Agent](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/03.png)
 
 这种模式以平等的姿态使用多个 Agent，一个 Agent 可以直接把工作流的控制权交给另一个 Agent。当你不需要某个 Agent 保持中心控制或综合协调、而是让每个 Agent 按需接管执行并与用户交互时，这是最优选择。
 
@@ -321,7 +321,7 @@ await Runner.run(
 
 在下面的图示中，我们组合了基于 LLM 的护栏、基于规则的护栏（如 regex）以及 OpenAI 审核 API（moderation API），共同审查用户输入。
 
-![分层护栏流程图](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/04-Guardrails_Media.png)
+![分层护栏：用户输入经 LLM 护栏、规则护栏与审核 API 审查后再交给 Agent](../assets/从零开始的Agent学习/01-practical-guide-to-building-agents/04.png)
 
 ### 护栏的类型
 

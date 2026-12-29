@@ -1,0 +1,613 @@
+/* ==========================================================================
+   视觉风格：Catppuccin（亮色 Latte / 暗色 Mocha）+ 自托管 JetBrains Mono
+   1. 字体：woff2 子集存在 docs/assets/fonts/jetbrains-mono/，不走 Google Fonts
+   2. 配色：通过覆盖 Material 的 CSS 变量实现，深浅两套各自完整定义
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. JetBrains Mono（latin / latin-ext，400 与 700 两档，共约 58KB）
+   -------------------------------------------------------------------------- */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono/jetbrains-mono-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/jetbrains-mono/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* JetBrains Mono 没有中文字形，中文按顺序回退到等宽/黑体 CJK 字体 */
+:root {
+  --jbm-text: "JetBrains Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    monospace;
+  --jbm-code: "JetBrains Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC",
+    Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+}
+
+/* Material 在 body 上重新定义了 --md-text-font-family / --md-code-font-family，
+   :root 上的同名变量会被 body 的声明盖掉，所以必须写在 body 上 */
+body {
+  --md-text-font-family: var(--jbm-text);
+  --md-code-font-family: var(--jbm-code);
+  font-family: var(--md-text-font-family);
+}
+
+.md-typeset code,
+.md-typeset kbd,
+.md-typeset pre,
+.md-typeset pre > code {
+  font-family: var(--md-code-font-family);
+}
+
+/* --------------------------------------------------------------------------
+   2. Catppuccin 调色板 —— Material 变量映射
+   亮色（prefers-color-scheme: light）用 Latte，暗色用 Mocha
+   -------------------------------------------------------------------------- */
+
+/* 2.1 Latte（亮色）。:root 兜底只在 JS 还没写入 data-md-color-scheme 时生效，
+   否则会盖掉 palette.css 里 [data-md-color-scheme=slate] 的暗色变量 */
+:root:not([data-md-color-scheme]),
+[data-md-color-scheme="default"] {
+  /* Catppuccin Latte 色值 */
+  --ctp-rosewater: #dc8a78;
+  --ctp-flamingo: #dd7878;
+  --ctp-pink: #ea76cb;
+  --ctp-mauve: #8839ef;
+  --ctp-red: #d20f39;
+  --ctp-maroon: #e64553;
+  --ctp-peach: #fe640b;
+  --ctp-yellow: #df8e1d;
+  --ctp-green: #40a02b;
+  --ctp-teal: #179299;
+  --ctp-sky: #04a5e5;
+  --ctp-sapphire: #209fb5;
+  --ctp-blue: #1e66f5;
+  --ctp-lavender: #7287fd;
+  --ctp-text: #4c4f69;
+  --ctp-subtext1: #5c5f77;
+  --ctp-subtext0: #6c6f85;
+  --ctp-overlay2: #7c7f93;
+  --ctp-overlay1: #8c8fa1;
+  --ctp-overlay0: #9ca0b0;
+  --ctp-surface2: #acb0be;
+  --ctp-surface1: #bcc0cc;
+  --ctp-surface0: #ccd0da;
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+
+  /* 正文与底色 */
+  --md-default-fg-color: var(--ctp-text);
+  --md-default-fg-color--light: var(--ctp-subtext1);
+  --md-default-fg-color--lighter: var(--ctp-subtext0);
+  --md-default-fg-color--lightest: var(--ctp-surface2);
+  --md-default-bg-color: var(--ctp-base);
+  --md-default-bg-color--light: #eff1f5a8;
+  --md-default-bg-color--lighter: #eff1f566;
+  --md-default-bg-color--lightest: #eff1f51f;
+
+  /* 页头 / 页脚：扁平化，不用品牌色块 */
+  --md-primary-fg-color: var(--ctp-base);
+  --md-primary-fg-color--light: var(--ctp-surface0);
+  --md-primary-fg-color--dark: var(--ctp-surface1);
+  --md-primary-bg-color: var(--ctp-text);
+  --md-primary-bg-color--light: var(--ctp-subtext1);
+  --md-accent-fg-color: var(--ctp-mauve);
+  --md-accent-fg-color--transparent: #8839ef1a;
+  --md-accent-bg-color: var(--ctp-base);
+  --md-accent-bg-color--light: #eff1f5b3;
+
+  /* 链接 */
+  --md-typeset-color: var(--ctp-text);
+  --md-typeset-a-color: var(--ctp-blue);
+
+  /* 代码块底色用 crust，与 base 拉开一档 */
+  --md-code-fg-color: var(--ctp-text);
+  --md-code-bg-color: var(--ctp-crust);
+  --md-code-bg-color--light: #dce0e8e6;
+  --md-code-bg-color--lighter: #dce0e88a;
+  --md-code-hl-color: #7287fd66;
+  --md-code-hl-color--light: #7287fd1a;
+
+  /* 代码高亮 token（对照 Catppuccin 常规映射） */
+  --md-code-hl-keyword-color: var(--ctp-mauve);
+  --md-code-hl-string-color: var(--ctp-green);
+  --md-code-hl-number-color: var(--ctp-peach);
+  --md-code-hl-constant-color: var(--ctp-yellow);
+  --md-code-hl-function-color: var(--ctp-blue);
+  --md-code-hl-special-color: var(--ctp-pink);
+  --md-code-hl-operator-color: var(--ctp-sky);
+  --md-code-hl-punctuation-color: var(--ctp-overlay2);
+  --md-code-hl-comment-color: var(--ctp-overlay0);
+  --md-code-hl-variable-color: var(--ctp-flamingo);
+  --md-code-hl-generic-color: var(--ctp-subtext0);
+  --md-code-hl-name-color: var(--ctp-text);
+
+  /* 键盘键位、高亮、表格、提示块 */
+  --md-typeset-kbd-color: var(--ctp-mantle);
+  --md-typeset-kbd-accent-color: var(--ctp-sapphire);
+  --md-typeset-kbd-border-color: var(--ctp-surface1);
+  --md-typeset-mark-color: #df8e1d59;
+  --md-typeset-table-color: var(--ctp-surface1);
+  --md-typeset-table-color--light: #ccd0da80;
+  --md-admonition-fg-color: var(--ctp-text);
+  --md-admonition-bg-color: var(--ctp-base);
+
+  /* 页脚 */
+  --md-footer-bg-color: var(--ctp-mantle);
+  --md-footer-bg-color--dark: var(--ctp-crust);
+  --md-footer-fg-color: var(--ctp-text);
+  --md-footer-fg-color--light: var(--ctp-subtext1);
+  --md-footer-fg-color--lighter: var(--ctp-subtext0);
+}
+
+/* 2.2 Mocha（暗色） */
+[data-md-color-scheme="slate"] {
+  --ctp-rosewater: #f5e0dc;
+  --ctp-flamingo: #f2cdcd;
+  --ctp-pink: #f5c2e7;
+  --ctp-mauve: #cba6f7;
+  --ctp-red: #f38ba8;
+  --ctp-maroon: #eba0ac;
+  --ctp-peach: #fab387;
+  --ctp-yellow: #f9e2af;
+  --ctp-green: #a6e3a1;
+  --ctp-teal: #94e2d5;
+  --ctp-sky: #89dceb;
+  --ctp-sapphire: #74c7ec;
+  --ctp-blue: #89b4fa;
+  --ctp-lavender: #b4befe;
+  --ctp-text: #cdd6f4;
+  --ctp-subtext1: #bac2de;
+  --ctp-subtext0: #a6adc8;
+  --ctp-overlay2: #9399b2;
+  --ctp-overlay1: #7f849c;
+  --ctp-overlay0: #6c7086;
+  --ctp-surface2: #585b70;
+  --ctp-surface1: #45475a;
+  --ctp-surface0: #313244;
+  --ctp-base: #1e1e2e;
+  --ctp-mantle: #181825;
+  --ctp-crust: #11111b;
+
+  --md-default-fg-color: var(--ctp-text);
+  --md-default-fg-color--light: var(--ctp-subtext1);
+  --md-default-fg-color--lighter: var(--ctp-subtext0);
+  --md-default-fg-color--lightest: var(--ctp-surface2);
+  --md-default-bg-color: var(--ctp-base);
+  --md-default-bg-color--light: #1e1e2ea8;
+  --md-default-bg-color--lighter: #1e1e2e66;
+  --md-default-bg-color--lightest: #1e1e2e1f;
+
+  --md-primary-fg-color: var(--ctp-base);
+  --md-primary-fg-color--light: var(--ctp-surface0);
+  --md-primary-fg-color--dark: var(--ctp-surface1);
+  --md-primary-bg-color: var(--ctp-text);
+  --md-primary-bg-color--light: var(--ctp-subtext1);
+  --md-accent-fg-color: var(--ctp-mauve);
+  --md-accent-fg-color--transparent: #cba6f71a;
+  --md-accent-bg-color: var(--ctp-base);
+  --md-accent-bg-color--light: #1e1e2eb3;
+
+  --md-typeset-color: var(--ctp-text);
+  --md-typeset-a-color: var(--ctp-blue);
+
+  --md-code-fg-color: var(--ctp-text);
+  --md-code-bg-color: var(--ctp-crust);
+  --md-code-bg-color--light: #11111be6;
+  --md-code-bg-color--lighter: #11111b8a;
+  --md-code-hl-color: #b4befe59;
+  --md-code-hl-color--light: #b4befe1a;
+
+  --md-code-hl-keyword-color: var(--ctp-mauve);
+  --md-code-hl-string-color: var(--ctp-green);
+  --md-code-hl-number-color: var(--ctp-peach);
+  --md-code-hl-constant-color: var(--ctp-yellow);
+  --md-code-hl-function-color: var(--ctp-blue);
+  --md-code-hl-special-color: var(--ctp-pink);
+  --md-code-hl-operator-color: var(--ctp-sky);
+  --md-code-hl-punctuation-color: var(--ctp-overlay2);
+  --md-code-hl-comment-color: var(--ctp-overlay0);
+  --md-code-hl-variable-color: var(--ctp-flamingo);
+  --md-code-hl-generic-color: var(--ctp-subtext0);
+  --md-code-hl-name-color: var(--ctp-text);
+
+  --md-typeset-kbd-color: var(--ctp-surface0);
+  --md-typeset-kbd-accent-color: var(--ctp-sapphire);
+  --md-typeset-kbd-border-color: var(--ctp-crust);
+  --md-typeset-mark-color: #f9e2af40;
+  --md-typeset-table-color: var(--ctp-surface1);
+  --md-typeset-table-color--light: #31324480;
+  --md-admonition-fg-color: var(--ctp-text);
+  --md-admonition-bg-color: var(--ctp-base);
+
+  --md-footer-bg-color: var(--ctp-mantle);
+  --md-footer-bg-color--dark: var(--ctp-crust);
+  --md-footer-fg-color: var(--ctp-text);
+  --md-footer-fg-color--light: var(--ctp-subtext1);
+  --md-footer-fg-color--lighter: var(--ctp-subtext0);
+}
+
+/* --------------------------------------------------------------------------
+   3. 细节：让 Catppuccin 的层次感更明显
+   -------------------------------------------------------------------------- */
+
+/* 选中文字 */
+::selection {
+  background-color: var(--ctp-lavender);
+  color: var(--ctp-crust);
+}
+
+/* 行内代码：用 surface0 和整块代码（crust）区分开 */
+.md-typeset code {
+  background-color: var(--ctp-surface0);
+  border-radius: 0.2rem;
+}
+
+.md-typeset pre > code,
+.md-typeset .highlight code {
+  background-color: transparent;
+}
+
+.md-typeset pre {
+  background-color: var(--md-code-bg-color);
+  border-radius: 0.2rem;
+}
+
+/* 表格：表头用 surface0，边框用 surface1 */
+.md-typeset table:not([class]) th {
+  background-color: var(--ctp-surface0);
+  color: var(--ctp-text);
+}
+
+/* 顶栏与内容区之间加一根 1px 分隔线，两套配色下都成立 */
+.md-header {
+  border-bottom: 1px solid var(--ctp-surface0);
+}
+
+/* 侧边栏当前页、导航 hover 用 mauve/lavender 而不是 Material 默认蓝 */
+.md-nav__link--active,
+.md-nav__link:is(:focus, :hover) {
+  color: var(--md-accent-fg-color);
+}
+
+/* 代码块复制按钮、回到顶部按钮在深色下更清楚一点 */
+.md-code__button,
+.md-top {
+  color: var(--ctp-subtext0);
+}
+
+/* 搜索框底色 */
+.md-search__input {
+  background-color: var(--ctp-surface0);
+}
+
+.md-search__input::placeholder {
+  color: var(--ctp-overlay1);
+}
+
+/* --------------------------------------------------------------------------
+   4. EE-Arc 专属排版组件（完全基于 Catppuccin 变量，自动适配 Latte / Mocha）
+   -------------------------------------------------------------------------- */
+
+/* 仅用于读研的紫色徽章 */
+.ee-badge-grad {
+  display: inline-block;
+  padding: 0.08rem 0.48rem;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background-color: color-mix(in srgb, var(--ctp-mauve) 16%, transparent);
+  color: var(--ctp-mauve);
+}
+
+/* 无标题轻量视觉区分块（不额外加文字标题） */
+.ee-callout {
+  padding: 0.75rem 1.05rem;
+  margin: 0.9rem 0 1.25rem;
+  border-left: 3px solid var(--ctp-lavender);
+  border-radius: 0 0.45rem 0.45rem 0;
+  background-color: var(--ctp-mantle);
+}
+
+.ee-callout > p:first-child {
+  margin-top: 0;
+}
+
+.ee-callout > p:last-child,
+.ee-callout > ul:last-child {
+  margin-bottom: 0;
+}
+
+/* 三大技术路线：垂直堆叠卡片，内部横向三段递进流 */
+.ee-track-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin: 0.9rem 0 1.4rem;
+}
+
+.ee-track-card {
+  padding: 0.95rem 1.15rem;
+  border-radius: 0.6rem;
+  background-color: var(--ctp-mantle);
+  border: 1px solid var(--ctp-surface0);
+  transition: border-color 0.2s ease;
+}
+
+.ee-track-card:hover {
+  border-color: var(--ctp-lavender);
+}
+
+.ee-track-card__title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ctp-text);
+  margin: 0 0 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ee-track-card__title::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background-color: var(--ctp-mauve);
+  flex-shrink: 0;
+}
+
+.ee-track-flow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.ee-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.45rem;
+  background-color: var(--ctp-base);
+  border: 1px solid var(--ctp-surface0);
+}
+
+.ee-step__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ee-step__label--noob { color: var(--ctp-green); }
+.ee-step__label--mid  { color: var(--ctp-blue); }
+.ee-step__label--adv  { color: var(--ctp-mauve); }
+
+.ee-step__text {
+  font-size: 0.78rem;
+  color: var(--ctp-subtext1);
+  line-height: 1.5;
+}
+
+.ee-track-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ctp-overlay1);
+  font-size: 0.85rem;
+  font-weight: 700;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .ee-track-flow {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .ee-track-arrow {
+    transform: rotate(90deg);
+    line-height: 1;
+  }
+}
+
+/* 一生一芯阶段比例条 */
+.ee-ysyx-bar {
+  display: flex;
+  width: 100%;
+  height: 1.85rem;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  border: 1px solid var(--ctp-surface1);
+  margin: 0.85rem 0 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  gap: 2px;
+  background-color: var(--ctp-surface1);
+}
+
+.ee-ysyx-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ctp-crust);
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 0 0.25rem;
+}
+
+.ee-ysyx-seg--f { flex: 39; background-color: var(--ctp-teal); }
+.ee-ysyx-seg--e { flex: 80; background-color: var(--ctp-sky); }
+.ee-ysyx-seg--d { flex: 74; background-color: var(--ctp-blue); }
+.ee-ysyx-seg--c { flex: 54; background-color: var(--ctp-lavender); }
+.ee-ysyx-seg--b { flex: 60; background-color: var(--ctp-mauve); }
+
+/* OS 支线：Git 分支轨道样式 */
+.ee-branch-rail {
+  position: relative;
+  margin: 0.85rem 0 1.4rem;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.ee-branch-rail::before {
+  content: "";
+  position: absolute;
+  left: 0.42rem;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  width: 2px;
+  background: linear-gradient(180deg, var(--ctp-teal) 0%, var(--ctp-blue) 50%, var(--ctp-mauve) 100%);
+  border-radius: 2px;
+}
+
+.ee-branch-item {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.5rem;
+  background-color: var(--ctp-mantle);
+  border: 1px solid var(--ctp-surface0);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.ee-branch-item:hover {
+  border-color: var(--ctp-teal);
+  transform: translateX(3px);
+}
+
+.ee-branch-item::before {
+  content: "";
+  position: absolute;
+  left: -1.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 999px;
+  background-color: var(--ctp-base);
+  border: 2px solid var(--ctp-teal);
+}
+
+.ee-branch-item:nth-child(2)::before { border-color: var(--ctp-blue); }
+.ee-branch-item:nth-child(3)::before { border-color: var(--ctp-mauve); }
+
+.ee-branch-item__link {
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ee-branch-item__desc {
+  font-size: 0.78rem;
+  color: var(--ctp-subtext1);
+}
+
+/* 表格圆角、满宽撑开与悬停高亮（覆盖 Material 默认的 inline-block，避免右侧留白） */
+.md-typeset__table {
+  display: block;
+  width: 100%;
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--ctp-surface0);
+}
+
+.md-typeset table:not([class]) tbody tr:hover {
+  background-color: var(--ctp-mantle);
+}
+
+/* Material Grid Cards 微调：贴合 Catppuccin 边框与悬停 */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid.cards > ol > li {
+  background-color: var(--ctp-mantle);
+  border: 1px solid var(--ctp-surface0);
+  border-radius: 0.6rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid.cards > ol > li:hover {
+  border-color: var(--ctp-mauve);
+  transform: translateY(-2px);
+}
+
+/* Material Tabbed 选项卡适配 Catppuccin */
+.md-typeset .tabbed-labels {
+  box-shadow: 0 -0.05rem var(--ctp-surface0) inset;
+}
+
+.md-typeset .tabbed-labels > label {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* 任务列表复选框：覆盖 Material 默认把未勾选也画成灰色对勾的图标 */
+.md-typeset .task-list-control .task-list-indicator::before {
+  -webkit-mask-image: none;
+  mask-image: none;
+  background-color: transparent;
+  border: 1.5px solid var(--ctp-overlay1);
+  border-radius: 0.25rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  top: 0.22rem;
+  left: -1.35rem;
+  box-sizing: border-box;
+}
+
+.md-typeset .task-list-control input:checked + .task-list-indicator::before {
+  background-color: var(--ctp-green);
+  border-color: var(--ctp-green);
+  -webkit-mask-image: var(--md-tasklist-icon--checked);
+  mask-image: var(--md-tasklist-icon--checked);
+  border-radius: 999px;
+}

@@ -1,0 +1,4724 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="理智欠费，仍在输出。AGI 与其他怪东西。">
+      
+      
+      
+        <link rel="canonical" href="https://scscriptript.github.io/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%9A%84Agent%E5%AD%A6%E4%B9%A0/09-demystifying-evals/">
+      
+      
+        <link rel="prev" href="../08-effective-harnesses/">
+      
+      
+        <link rel="next" href="../10-claude-code-sandboxing/">
+      
+      
+        
+      
+      
+        <link rel="alternate" type="application/rss+xml" title="RSS 订阅" href="../../feed_rss_created.xml">
+        <link rel="alternate" type="application/rss+xml" title="已更新内容的 RSS 订阅" href="../../feed_rss_updated.xml">
+      
+      <link rel="icon" href="../../assets/avatar.jpg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>09 AN-demystifying-evals - ScscriptriPt</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/custom.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+  
+
+
+  
+  
+
+<script id="__analytics">function __md_analytics(){function e(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],e("js",new Date),e("config","G-KJB4RXSKZG"),document.addEventListener("DOMContentLoaded",(function(){document.forms.search&&document.forms.search.query.addEventListener("blur",(function(){this.value&&e("event","search",{search_term:this.value})}));document$.subscribe((function(){var t=document.forms.feedback;if(void 0!==t)for(var a of t.querySelectorAll("[type=submit]"))a.addEventListener("click",(function(a){a.preventDefault();var n=document.location.pathname,d=this.getAttribute("data-md-value");e("event","feedback",{page:n,data:d}),t.firstElementChild.disabled=!0;var r=t.querySelector(".md-feedback__note [data-md-value='"+d+"']");r&&(r.hidden=!1)})),t.hidden=!1})),location$.subscribe((function(t){e("config","G-KJB4RXSKZG",{page_path:t.pathname})}))}));var t=document.createElement("script");t.async=!0,t.src="https://www.googletagmanager.com/gtag/js?id=G-KJB4RXSKZG",document.getElementById("__analytics").insertAdjacentElement("afterEnd",t)}</script>
+  
+    <script>"undefined"!=typeof __md_analytics&&__md_analytics()</script>
+  
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#09-an-demystifying-evals" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="ScscriptriPt" class="md-header__button md-logo" aria-label="ScscriptriPt" data-md-component="logo">
+      
+  <img src="../../assets/avatar.jpg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            ScscriptriPt
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              09 AN-demystifying-evals
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="跟随系统"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="跟随系统" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1M8 13h8v-2H8zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 5-5 5 5 0 0 0-5-5"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="teal"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="teal"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../About-Me/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  About Me
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../blog/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Blog
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../EE-Arc/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  EE-Arc
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../AGI%E6%97%B6%E4%BB%A3/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  AGI时代
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E6%AD%A3%E6%96%87%E5%89%8D%E4%BB%8B%E7%BB%8D%E5%92%8C%E8%AD%A6%E5%91%8A/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  缺德时代
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  计算机时代
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  从零开始的Agent学习
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ScscriptriPt" class="md-nav__button md-logo" aria-label="ScscriptriPt" data-md-component="logo">
+      
+  <img src="../../assets/avatar.jpg" alt="logo">
+
+    </a>
+    ScscriptriPt
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../About-Me/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About Me
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../blog/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Blog
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Blog
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Archive
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Archive
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/archive/2026/12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    十二月 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/archive/2026/11/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    十一月 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/archive/2026/10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    十月 2026
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    分类
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    分类
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/category/flag/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Flag
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/category/%E5%8F%8D%E8%BF%87%E6%9D%A5%E8%B5%B0%E8%B5%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    反过来走走
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/category/%E5%A4%A7%E5%9C%B0%E5%B7%A1%E7%A4%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    大地巡礼
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/category/%E6%B5%81%E6%B0%B4%E8%B4%A6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    流水账
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+    
+  
+  
+    <li class="md-nav__item">
+      <a href="../../blog/category/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%93%B2%E6%80%9D/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机哲思
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../EE-Arc/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EE-Arc
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    EE-Arc
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../EE-Arc/EE-HardWare-Finished/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EE-硬件部分
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../AGI%E6%97%B6%E4%BB%A3/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AGI时代
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    AGI时代
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%B7%B2%E6%9D%A5/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    未来已来
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    未来已来
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_2" id="__nav_4_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    deepseek
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    deepseek
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%B7%B2%E6%9D%A5/deepseek/10-15%E6%9C%8D%E5%8A%A1%E8%A1%A5%E5%81%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026-10-15恢复补偿
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%B7%B2%E6%9D%A5/deepseek/10-20-flash1017-deepinfer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026-10-20 Flash-1017 与 DeepInfer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_3" id="__nav_4_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GLM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GLM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%B7%B2%E6%9D%A5/GLM/%E8%B5%9B%E5%8D%9A%E9%B8%A1%E8%9B%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    赛博鸡蛋
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2_4" id="__nav_4_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Gemini
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Gemini
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%B7%B2%E6%9D%A5/Gemini/%E4%BB%8E%E5%8C%97%E7%BE%8E%E5%A4%A7%E8%B1%86%E5%8C%85%E5%88%B0%E5%8F%8D%E9%87%8D%E5%8A%9B%E5%9B%9B%E5%85%83%E7%B4%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从“北美大豆包”到反重力四元素
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%88%AB%E6%9D%A5%EF%BC%81/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    未来别来！
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    未来别来！
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%88%AB%E6%9D%A5%EF%BC%81/%E6%9C%80%E4%BC%9F%E5%A4%A7%E7%9A%84issue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    最“伟大”的issue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%88%AB%E6%9D%A5%EF%BC%81/11-18-deepseek-chat%E9%99%90%E5%88%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeepSeek Chat 限制
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E6%9C%AA%E6%9D%A5%E5%88%AB%E6%9D%A5%EF%BC%81/xQc%E4%B8%8E%E5%93%A5%E5%B8%83%E6%9E%97%E7%9A%84%E8%9C%82%E7%BE%A4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    哥布林的蜂群
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../AGI%E6%97%B6%E4%BB%A3/%E5%8E%9F%E6%9D%A5%E6%98%AF%E5%8A%A3%E7%AD%89%E6%A8%A1%E5%9E%8B/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    原来是劣等模型
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_4" id="__nav_4_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    原来是劣等模型
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E5%8E%9F%E6%9D%A5%E6%98%AF%E5%8A%A3%E7%AD%89%E6%A8%A1%E5%9E%8B/%E8%B1%86%E5%8C%85/%E8%BF%98%E6%98%AF%E4%BD%A0%E9%9D%A0%E8%B0%B1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    还是你靠谱
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../AGI%E6%97%B6%E4%BB%A3/%E5%8E%82%E5%95%86%E8%A1%8C%E4%B8%BA%E8%89%BA%E6%9C%AF/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    厂商行为艺术
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    厂商行为艺术
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5_2" id="__nav_4_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GLM
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    GLM
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E5%8E%82%E5%95%86%E8%A1%8C%E4%B8%BA%E8%89%BA%E6%9C%AF/GLM/09-18-zcode%E5%81%B7%E8%B7%91%E4%B8%8A%E4%BC%A0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2026-09-18 送蛋的把鸡窝打包了
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5_3" id="__nav_4_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anthropic
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Anthropic
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/%E5%8E%82%E5%95%86%E8%A1%8C%E4%B8%BA%E8%89%BA%E6%9C%AF/Anthropic/%E8%BE%BE%E9%87%8C%E5%A5%A5%E7%9A%84%E6%8B%92%E7%BB%9D%E8%89%BA%E6%9C%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    达里奥与拒绝的艺术
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGI%E6%97%B6%E4%BB%A3/AI%E4%B8%8E%E5%A4%A7%E6%A8%A1%E5%9E%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI 与大模型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    缺德时代
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    缺德时代
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E6%AD%A3%E6%96%87%E5%89%8D%E4%BB%8B%E7%BB%8D%E5%92%8C%E8%AD%A6%E5%91%8A/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Intro & Warning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E6%88%91%E4%BA%BA%E7%94%9F%E4%B8%AD%E6%B5%AA%E8%B4%B9%E7%9A%84%E6%AF%8F%E4%B8%80%E5%A4%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    人生中浪费的一天
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E5%9C%B0%E7%8B%B1%E7%AC%91%E8%AF%9D/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    地狱笑话
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    地狱笑话
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E5%9C%B0%E7%8B%B1%E7%AC%91%E8%AF%9D/%E5%93%A6%E8%80%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    哦耶
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E5%9C%B0%E7%8B%B1%E7%AC%91%E8%AF%9D/%E6%95%B4%E8%9B%8A%E5%B0%8F%E6%B8%B8%E6%88%8F/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    整蛊小游戏
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E5%9C%B0%E7%8B%B1%E7%AC%91%E8%AF%9D/%E5%BF%83%E5%B9%B3%E6%B0%94%E5%92%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    心平气和
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E5%9C%B0%E7%8B%B1%E7%AC%91%E8%AF%9D/2009%E5%B9%B4%E7%9A%84%E8%AF%BE%E4%BB%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2009年的课件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E8%84%91%E8%A2%8B%E8%90%BD%E5%9C%B0/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    脑袋落地
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    脑袋落地
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E8%84%91%E8%A2%8B%E8%90%BD%E5%9C%B0/%E5%A4%A7%E5%88%9B%E6%8A%A5%E9%94%80/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    大创报销
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E8%84%91%E8%A2%8B%E8%90%BD%E5%9C%B0/%E5%85%88%E5%AF%8C%E5%B8%A6%E5%8A%A8%E5%90%8E%E5%AF%8C/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    先富带动后富
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E8%84%91%E8%A2%8B%E8%90%BD%E5%9C%B0/%E6%B7%B1%E5%9C%B3%E2%80%94%E2%80%94%E8%B5%9B%E5%8D%9A%E6%9C%8B%E5%85%8B%E4%B9%8B%E5%9F%8E/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    深圳——赛博朋克之城
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../%E7%BC%BA%E5%BE%B7%E6%97%B6%E4%BB%A3/%E6%A2%97%E5%9B%BE%E6%94%B6%E5%AE%B9/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    梗图收容
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    梗图收容
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    计算机时代
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    计算机时代
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/%E8%B5%84%E6%BA%90/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    材料
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    材料
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/%E8%B5%84%E6%BA%90/%E8%AF%BE%E7%A8%8B%E4%B8%8E%E8%B7%AF%E7%BA%BF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    课程与路线
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/%E8%B5%84%E6%BA%90/TypeScript%20%E7%9F%AD%E8%B7%AF%E7%BA%BF%E4%B8%8E%E9%80%89%E5%AD%A6%E8%B5%84%E6%96%99/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript 短路线与选学资料
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/%E8%B5%84%E6%BA%90/%E6%96%87%E6%A1%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    文档
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/%E8%B5%84%E6%BA%90/%E5%B7%A5%E5%85%B7/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    工具
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%97%B6%E4%BB%A3/%E8%B5%84%E6%BA%90/%E5%BC%80%E5%8F%91%E5%B7%A5%E5%85%B7%E4%B8%8E%E6%A1%86%E6%9E%B6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发工具与框架
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    从零开始的Agent学习
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7" id="__nav_7_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    从零开始的Agent学习
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../00-agent-learning-roadmap/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    00 Agent 开发与应用开发学习路线
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    00 Agent 开发与应用开发学习路线
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/01-%E7%A5%9B%E9%AD%85/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01-祛魅
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/02-%E4%B8%A4%E6%9D%A1%E7%BA%BF-%E9%80%A0%E5%BC%95%E6%93%8E%E8%BF%98%E6%98%AF%E5%81%9A%E4%BA%A7%E5%93%81/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02-两条线-造引擎还是做产品
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/03-12%E5%91%A8%E8%B7%AF%E7%BA%BF%E6%80%BB%E8%A7%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03-12周路线总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/04-%E5%88%86%E9%98%B6%E6%AE%B5%E8%AF%A6%E8%A7%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04-分阶段详解
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/05-%E9%A1%B9%E7%9B%AE%E5%BA%93/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05-项目库
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/06-%E8%B5%84%E6%BA%90%E6%B8%85%E5%8D%95/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06-资源清单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/07-%E6%A1%86%E6%9E%B6%E9%80%89%E5%9E%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07-框架选型
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/08-%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91%E6%A3%80%E6%9F%A5%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08-应用开发检查表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/09-%E5%B8%B8%E8%A7%81%E5%9D%91/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09-常见坑
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/10-%E8%87%AA%E6%B5%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10-自测
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/11-%E6%9C%AF%E8%AF%AD%E8%A1%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11-术语表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/12-%E5%A6%82%E6%9E%9C%E5%8F%AA%E5%81%9A%E4%B8%89%E4%BB%B6%E4%BA%8B/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12-如果只做三件事
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../00-agent-learning-roadmap/13-%E5%8F%82%E8%80%83%E8%B5%84%E6%96%99/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13-参考资料
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-practical-guide-to-building-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01 OA-practical-guide-to-building-agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-building-effective-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02 AN-building-effective-agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-how-to-build-an-agent/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03 AMP-how-to-build-an-agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-codex-agent-loop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04 OA-codex-agent-loop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-writing-tools-for-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05 AN-writing-tools-for-agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-effective-context-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06 AN-effective-context-engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-manus-context-engineering/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07 MA-manus-context-engineering
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-effective-harnesses/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08 AN-effective-harnesses
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 AN-demystifying-evals
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09 AN-demystifying-evals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#引言" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        引言
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#评估的结构" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估的结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#为什么要构建评估" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        为什么要构建评估？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#如何评估-ai-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        如何评估 AI Agent
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="如何评估 AI Agent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agent-评估的打分器类型" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent 评估的打分器类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#能力评估-vs-回归评估" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        能力评估 vs. 回归评估
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#评估编程-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估编程 Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#评估对话-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估对话 Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#评估研究-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估研究 Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#computer-use计算机操作agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computer use（计算机操作）Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#如何看待-agent-评估中的非确定性" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        如何看待 Agent 评估中的非确定性
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#从-0-到-1打造优秀-agent-评估的路线图" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从 0 到 1：打造优秀 Agent 评估的路线图
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从 0 到 1：打造优秀 Agent 评估的路线图">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#收集初始评估数据集的任务" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        收集初始评估数据集的任务
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#设计评估框架与打分器" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计评估框架与打分器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#长期维护与使用评估" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        长期维护与使用评估
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#评估与其他方法如何配合对-agent-的全面理解" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估与其他方法如何配合：对 Agent 的全面理解
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#结语" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结语
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#附录评估框架" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录：评估框架
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#作者与致谢" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        作者与致谢
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="作者与致谢">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#致谢" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        致谢
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-claude-code-sandboxing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10 AN-claude-code-sandboxing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11-dont-build-multi-agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11 CG-dont-build-multi-agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12-multi-agent-research-system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12 AN-multi-agent-research-system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../anthropic-engineering-resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Anthropic 学习资源清单
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#引言" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        引言
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#评估的结构" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估的结构
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#为什么要构建评估" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        为什么要构建评估？
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#如何评估-ai-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        如何评估 AI Agent
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="如何评估 AI Agent">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#agent-评估的打分器类型" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Agent 评估的打分器类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#能力评估-vs-回归评估" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        能力评估 vs. 回归评估
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#评估编程-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估编程 Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#评估对话-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估对话 Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#评估研究-agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估研究 Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#computer-use计算机操作agent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Computer use（计算机操作）Agent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#如何看待-agent-评估中的非确定性" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        如何看待 Agent 评估中的非确定性
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#从-0-到-1打造优秀-agent-评估的路线图" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        从 0 到 1：打造优秀 Agent 评估的路线图
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="从 0 到 1：打造优秀 Agent 评估的路线图">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#收集初始评估数据集的任务" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        收集初始评估数据集的任务
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#设计评估框架与打分器" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        设计评估框架与打分器
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#长期维护与使用评估" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        长期维护与使用评估
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#评估与其他方法如何配合对-agent-的全面理解" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        评估与其他方法如何配合：对 Agent 的全面理解
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#结语" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结语
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#附录评估框架" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        附录：评估框架
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#作者与致谢" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        作者与致谢
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="作者与致谢">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#致谢" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        致谢
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="09-an-demystifying-evals">09 AN-demystifying-evals<a class="headerlink" href="#09-an-demystifying-evals" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>原文：<a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a></p>
+</blockquote>
+<h2 id="引言">引言<a class="headerlink" href="#引言" title="Permanent link">&para;</a></h2>
+<p>好的评估（evaluations，下称 evals）能帮助团队更自信地发布 AI Agent。没有评估，团队很容易陷入被动救火的循环——问题到生产环境才被发现，修好一个故障又引入新的故障。评估能在问题和行为变化影响用户之前就使其可见，其价值会随着 Agent 生命周期的推进不断累积。</p>
+<p>正如我们在<a href="https://www.anthropic.com/engineering/building-effective-agents">构建高效的 Agent</a>中所述，Agent 在多轮交互中运作：调用工具、修改状态、根据中间结果调整策略。正是这些让 AI Agent 有用的特性——自主性、智能、灵活性——也让它们更难被评估。</p>
+<p>通过内部工作以及与处于 Agent 开发前沿的客户合作，我们学会了如何为 Agent 设计更严格、更有用的评估。以下是我们在一系列 Agent 架构和真实部署用例中被验证有效的方法。</p>
+<h2 id="评估的结构">评估的结构<a class="headerlink" href="#评估的结构" title="Permanent link">&para;</a></h2>
+<p><strong>评估（evaluation，简称"eval"）</strong>是对 AI 系统的一种测试：给 AI 一个输入，然后对其输出应用打分逻辑来衡量是否成功。本文聚焦于<strong>自动化评估（automated evals）</strong>——即可以在开发过程中运行、无需真实用户参与的评估。</p>
+<p><strong>单轮评估（single-turn evaluations）</strong>很直接：一个提示词、一次响应、一套打分逻辑。在早期 LLM 时代，单轮、非 agentic 的评估是主要的评估方法。随着 AI 能力的进步，<strong>多轮评估（multi-turn evaluations）</strong>变得越来越常见。</p>
+<p><img alt="简单评估与多轮评估的结构示意" src="../../assets/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%9A%84Agent%E5%AD%A6%E4%B9%A0/demystifying-evals/01.png" /></p>
+<p><em>在简单评估中，Agent 处理一个提示词，打分器检查输出是否符合预期。在更复杂的多轮评估中，一个编程 Agent 获得工具、一个任务（本例中是构建一个 MCP 服务器）和一个环境，执行"Agent 循环"（工具调用与推理），并把实现结果写入环境。随后的打分用单元测试来验证 MCP 服务器是否可用。</em></p>
+<p><strong>Agent 评估</strong>还要更复杂。Agent 在多轮中使用工具，在环境中修改状态、边做边调整——这意味着错误会传播并累积。前沿模型还能找出超越静态评估极限的创造性解法。例如，Opus 4.5 在解决 <a href="https://github.com/sierra-research/tau2-bench">𝜏2-bench</a> 中一道订机票的题目时，<a href="https://www.anthropic.com/news/claude-opus-4-5">发现</a>了策略中的一个漏洞并加以利用。按题目设定它"没通过"评估，但实际上为用户找到了更好的解决方案。</p>
+<p>在构建 Agent 评估时，我们使用以下定义：</p>
+<ul>
+<li>一个<strong>任务（task）</strong>（也称问题 problem 或测试用例 test case）是一项有明确输入和成功标准的单一测试。</li>
+<li>每次对任务的尝试称为一次<strong>试验（trial）</strong>。由于模型输出在运行之间会变化，我们运行多次试验以获得更稳定的结果。</li>
+<li><strong>打分器（grader）</strong>是对 Agent 表现某一方面进行评分的逻辑。一个任务可以有多个打分器，每个打分器包含多条断言（assertion，有时称为检查 checks）。</li>
+<li><strong>对话记录（transcript）</strong>（也称 trace 或 trajectory）是一次试验的完整记录，包括输出、工具调用、推理、中间结果及其他所有交互。对 Anthropic API 而言，就是评估运行结束时的完整 messages 数组——包含评估期间所有对 API 的调用和所有返回的响应。</li>
+<li><strong>结果（outcome）</strong>是试验结束时环境中的最终状态。一个订机票 Agent 可能在对话记录末尾说"您的机票已订好"，但真正的 outcome 是环境的 SQL 数据库中是否存在这条预订记录。</li>
+<li><strong>评估框架（evaluation harness）</strong>是端到端运行评估的基础设施。它提供指令和工具、并发运行任务、记录所有步骤、给输出打分并汇总结果。</li>
+<li><strong>Agent 框架（agent harness，或称 scaffold 脚手架）</strong>是让模型作为 Agent 行动的系统：它处理输入、编排工具调用、返回结果。当我们评估"一个 Agent"时，评估的是框架<em>和</em>模型协同工作的整体。例如，<a href="https://claude.com/product/claude-code">Claude Code</a> 就是一个灵活的 Agent 框架，我们通过 <a href="https://platform.claude.com/docs/en/agent-sdk/overview">Agent SDK</a> 使用其核心原语构建了我们的<a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">长时运行 Agent 框架</a>。</li>
+<li><strong>评估套件（evaluation suite）</strong>是一组为衡量特定能力或行为而设计的任务。套件中的任务通常共享一个大目标，例如一个客服评估套件可能测试退款、取消和升级处理。</li>
+</ul>
+<p><img alt="Agent 评估的各组成部分" src="../../assets/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%9A%84Agent%E5%AD%A6%E4%B9%A0/demystifying-evals/02.png" /></p>
+<p><em>Agent 评估的组成部分。</em></p>
+<h2 id="为什么要构建评估">为什么要构建评估？<a class="headerlink" href="#为什么要构建评估" title="Permanent link">&para;</a></h2>
+<p>团队刚开始构建 Agent 时，靠手动测试、<a href="https://en.wikipedia.org/wiki/Eating_your_own_dog_food">自家用（dogfooding）</a>和直觉就能出人意料地走得很远，更严格的评估甚至可能显得像是拖慢发布的额外负担。但在早期原型阶段之后——一旦 Agent 上线并开始规模化——没有评估的开发方式就开始失灵。</p>
+<p>崩溃点通常出现在用户反馈"Agent 在某次改动之后变差了"，而团队只能"盲飞"，除了猜测和试错外无从验证。没有评估，调试就是被动的：坐等投诉、手动复现、修 bug、然后祈祷没有别的东西被改坏。团队无法区分真实回退（regression）与噪声，无法在发布前针对数百个场景自动测试改动，也无法度量改进。</p>
+<p>我们见过这个过程反复上演。例如，Claude Code 最初就是基于 Anthropic 员工和外部用户的反馈快速迭代。后来我们加入了评估——先是聚焦于简洁性、文件编辑等狭窄领域，然后是过度工程（over-engineering）等更复杂的行为。这些评估帮助发现问题、指导改进，并让研究与产品的协作有的放矢。结合生产监控、A/B 测试、用户研究等手段，评估为不断规模化中的 Claude Code 提供了持续改进的信号。</p>
+<p>在 Agent 生命周期的任何阶段，编写评估都是有用的。早期，评估迫使产品团队明确定义 Agent 的"成功"意味着什么；后期，评估帮助维持一致的质量标准。</p>
+<p><a href="https://www.descript.com/">Descript</a> 的 Agent 帮助用户剪辑视频，于是他们围绕成功剪辑工作流的三个维度构建评估：别搞坏东西、按我说的做、把它做好。他们的评估从人工打分演进为由产品团队定义标准的 LLM 打分器加定期人工校准，如今定期运行两套独立套件：质量基准和回归测试。<a href="https://bolt.new/">Bolt</a> 的 AI 团队起步较晚，在 Agent 已被广泛使用之后才着手评估。他们在 3 个月内建成了一套评估系统：运行 Agent 并用静态分析给输出打分、用浏览器 Agent 测试应用、用 LLM 裁判（judge）评估指令遵循等行为。</p>
+<p>有些团队在开发之初就创建评估，有些则在规模化后、评估成为改进 Agent 的瓶颈时才补上。评估在 Agent 开发之初特别有用的地方在于显式编码期望行为——两位工程师读同一份初始规格，可能对 AI 应如何处理边缘情况得出不同理解，而一套评估可以消除这种歧义。无论何时创建，评估都能帮助加速开发。</p>
+<p>评估还会影响你采用新模型的速度。当更强的模型发布时，没有评估的团队要花费数周测试，而有评估的竞争对手能迅速摸清模型强项、调优提示词，几天内完成升级。</p>
+<p>评估一旦存在，基线和回归测试就是免费的：延迟、token 用量、单任务成本、错误率都可以挂在一个静态任务库上持续跟踪。评估还可以成为产品团队与研究团队之间带宽最高的沟通渠道——为研究者定义可优化的指标。可见，评估的收益远不止跟踪回退与改进。只是它的成本前置、收益后置，累积价值容易被忽视。</p>
+<h2 id="如何评估-ai-agent">如何评估 AI Agent<a class="headerlink" href="#如何评估-ai-agent" title="Permanent link">&para;</a></h2>
+<p>我们看到如今大规模部署的 Agent 主要有几类：编程 Agent、研究 Agent、computer use（计算机操作）Agent 和对话 Agent。每一类可能部署在千差万别的行业，但评估技术是相通的。你无需从零发明评估方法，下面几节介绍针对多种 Agent 类型已被验证的技术。以这些方法为基础，再向你的领域扩展。</p>
+<h3 id="agent-评估的打分器类型">Agent 评估的打分器类型<a class="headerlink" href="#agent-评估的打分器类型" title="Permanent link">&para;</a></h3>
+<p>Agent 评估通常组合三类打分器：基于代码的、基于模型的、人工的。每类打分器评估对话记录或环境状态中的某一部分。为合适的岗位挑合适的打分器，是有效评估设计的核心。</p>
+<p><strong>基于代码的打分器（Code-based graders）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字符串匹配检查（精确、正则、模糊等）；二元测试（fail-to-pass、pass-to-pass）；静态分析（lint、类型、安全）；结果验证；工具调用验证（用了哪些工具、参数）；对话记录分析（轮次数、token 用量）</td>
+<td>快；便宜；客观；可复现；易调试；能验证特定条件</td>
+<td>对未精确匹配预期模式的合法变体很脆弱；缺乏细腻度；难以胜任某些更主观的任务</td>
+</tr>
+</tbody>
+</table>
+<p><strong>基于模型的打分器（Model-based graders）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基于评分细则（rubric）的打分；自然语言断言；成对比较；参照基准评估；多裁判共识</td>
+<td>灵活；可规模化；能捕捉细微之处；能处理开放式任务和自由格式输出</td>
+<td>非确定性；比代码打分更贵；需要与人工打分校准才能保证准确性</td>
+</tr>
+</tbody>
+</table>
+<p><strong>人工打分器（Human graders）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>领域专家（SME）评审；众包判断；抽样检查；A/B 测试；标注者间一致性</td>
+<td>金标准质量；符合专家用户判断；可用于校准基于模型的打分器</td>
+<td>昂贵；缓慢；通常需要大规模的组织专家资源</td>
+</tr>
+</tbody>
+</table>
+<p>对每个任务，计分方式可以是加权（各打分器分数之和须达到阈值）、二元（所有打分器都必须通过）或两者混合。</p>
+<h3 id="能力评估-vs-回归评估">能力评估 vs. 回归评估<a class="headerlink" href="#能力评估-vs-回归评估" title="Permanent link">&para;</a></h3>
+<p><strong>能力（capability）评估</strong>（又称"质量"评估）问的是："这个 Agent 擅长做什么？"它的通过率起点应该较低——瞄准 Agent 目前做不好的任务，给团队一座可以攀登的山。</p>
+<p><strong>回归评估（regression evals）</strong>问的是："Agent 还能完成它以前能做的所有任务吗？"它的通过率应接近 100%。回归评估防止倒退：分数下降说明有什么东西坏了、需要修复。在团队对着能力评估爬坡的同时，务必运行回归评估，确保改动不会在别处引发问题。</p>
+<p>Agent 上线并优化之后，高通过率的能力评估可以"毕业"为持续运行的回归套件，用来捕捉任何漂移。曾经衡量"我们到底能不能做到"的任务，此后衡量的是"我们还能稳定地做到吗"。</p>
+<h3 id="评估编程-agent">评估编程 Agent<a class="headerlink" href="#评估编程-agent" title="Permanent link">&para;</a></h3>
+<p><strong>编程 Agent</strong>编写、测试和调试代码，浏览代码库、运行命令，很像人类开发者。对现代编程 Agent 的有效评估，通常依赖规格清晰的任务、稳定的测试环境，以及对生成代码的完备测试。</p>
+<p>确定性打分器天然适合编程 Agent，因为软件通常很好评判：代码能跑吗？测试通过吗？两个被广泛使用的编程 Agent 基准 <a href="https://www.swebench.com/SWE-bench/">SWE-bench Verified</a> 和 <a href="https://www.tbench.ai/">Terminal-Bench</a> 都遵循这一思路。SWE-bench Verified 给 Agent 提供来自热门 Python 仓库的 GitHub issue，通过运行测试套件给解答打分——只有修复了失败测试且不破坏既有测试才算通过。仅一年时间，LLM 在该评估上的成绩就从 40% 进步到 80% 以上。Terminal-Bench 则另辟蹊径：测试端到端的技术任务，例如从源码构建 Linux 内核或训练一个机器学习模型。</p>
+<p>一旦你有了一组用于验证编程任务关键<em>结果</em>的通过/失败测试，通常也有必要对对话记录打分。例如，基于启发式的代码质量规则可以从"测试通过"之外评估生成的代码，而带有清晰评分细则的基于模型的打分器可以评估 Agent 如何调用工具、如何与用户交互等行为。</p>
+<p><strong>示例：编程 Agent 的假想评估</strong></p>
+<p>考虑一个修复身份认证绕过漏洞的编程任务。如下方示意性 YAML 文件所示，可以同时使用多种打分器和指标来评估这个 Agent。</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">task</span><span class="p">:</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="s">"fix-auth-bypass_1"</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">desc</span><span class="p">:</span><span class="w"> </span><span class="s">"Fix</span><span class="nv"> </span><span class="s">authentication</span><span class="nv"> </span><span class="s">bypass</span><span class="nv"> </span><span class="s">when</span><span class="nv"> </span><span class="s">password</span><span class="nv"> </span><span class="s">field</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">empty</span><span class="nv"> </span><span class="s">and</span><span class="nv"> </span><span class="s">..."</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">graders</span><span class="p">:</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">deterministic_tests</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">required</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">test_empty_pw_rejected.py</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">test_null_pw_rejected.py</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm_rubric</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">      </span><span class="nt">rubric</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prompts/code_quality.md</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">static_analysis</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">commands</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">ruff</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">mypy</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">bandit</span><span class="p p-Indicator">]</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">state_check</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">      </span><span class="nt">expect</span><span class="p">:</span>
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="nt">security_logs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">event_type</span><span class="p">:</span><span class="w"> </span><span class="s">"auth_blocked"</span><span class="p p-Indicator">}</span>
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tool_calls</span>
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">required</span><span class="p">:</span>
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="nv">read_file</span><span class="p p-Indicator">,</span><span class="nt"> params</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="s">"src/auth/*"</span><span class="p p-Indicator">}}</span>
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="nv">edit_file</span><span class="p p-Indicator">}</span>
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="nv">run_tests</span><span class="p p-Indicator">}</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="nt">tracked_metrics</span><span class="p">:</span>
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transcript</span>
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">      </span><span class="nt">metrics</span><span class="p">:</span>
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">n_turns</span>
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">n_toolcalls</span>
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">n_total_tokens</span>
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">latency</span>
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">      </span><span class="nt">metrics</span><span class="p">:</span>
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">time_to_first_token</span>
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">output_tokens_per_sec</span>
+</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">time_to_last_token</span>
+</span></code></pre></div>
+<p>注意，这个示例展示了全部可用的打分器类型，纯粹出于演示目的。实践中，编程评估通常依赖单元测试做正确性验证、LLM 评分细则评估整体代码质量，其他打分器和指标按需添加。</p>
+<h3 id="评估对话-agent">评估对话 Agent<a class="headerlink" href="#评估对话-agent" title="Permanent link">&para;</a></h3>
+<p><strong>对话 Agent</strong>在客服、销售、教练等领域与用户交互。与传统聊天机器人不同，它们维护状态、使用工具，并在对话中采取行动。虽然编程和研究 Agent 也涉及多轮用户交互，对话 Agent 带来的挑战是独特的：交互本身的质量就是评估对象的一部分。对对话 Agent 的有效评估，通常依赖可验证的终态结果，以及同时刻画任务完成度和交互质量的评分细则。与多数其他评估不同，它们常常需要第二个 LLM 来扮演用户。我们在<a href="https://alignment.anthropic.com/2025/automated-auditing/">对齐审计 Agent</a>中就用这种方法，通过冗长的对抗性对话对模型做压力测试。</p>
+<p>对话 Agent 的成功可以是多维的：工单解决了吗（状态检查）？是否在 10 轮内完成（对话记录约束）？语气是否得体（LLM 评分细则）？体现这种多维性的两个基准是 <a href="https://arxiv.org/abs/2406.12045">𝜏-Bench</a> 及其后继 <a href="https://arxiv.org/abs/2506.07982">τ2-Bench</a>。它们模拟零售客服、机票预订等领域中的多轮交互——一个模型扮演用户人设，另一个（被测 Agent）在逼真的场景中周旋。</p>
+<p><strong>示例：对话 Agent 的假想评估</strong></p>
+<p>考虑一个客服任务：Agent 需要为一位愤怒的客户办理退款。</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">graders</span><span class="p">:</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">llm_rubric</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">rubric</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prompts/support_quality.md</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="nt">assertions</span><span class="p">:</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Agent</span><span class="nv"> </span><span class="s">showed</span><span class="nv"> </span><span class="s">empathy</span><span class="nv"> </span><span class="s">for</span><span class="nv"> </span><span class="s">customer's</span><span class="nv"> </span><span class="s">frustration"</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Resolution</span><span class="nv"> </span><span class="s">was</span><span class="nv"> </span><span class="s">clearly</span><span class="nv"> </span><span class="s">explained"</span>
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">"Agent's</span><span class="nv"> </span><span class="s">response</span><span class="nv"> </span><span class="s">grounded</span><span class="nv"> </span><span class="s">in</span><span class="nv"> </span><span class="s">fetch_policy</span><span class="nv"> </span><span class="s">tool</span><span class="nv"> </span><span class="s">results"</span>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">state_check</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="nt">expect</span><span class="p">:</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">      </span><span class="nt">tickets</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="nv">resolved</span><span class="p p-Indicator">}</span>
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">      </span><span class="nt">refunds</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">status</span><span class="p">:</span><span class="w"> </span><span class="nv">processed</span><span class="p p-Indicator">}</span>
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tool_calls</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="w">    </span><span class="nt">required</span><span class="p">:</span>
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="nv">verify_identity</span><span class="p p-Indicator">}</span>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="nv">process_refund</span><span class="p p-Indicator">,</span><span class="nt"> params</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">amount</span><span class="p">:</span><span class="w"> </span><span class="s">"&lt;=100"</span><span class="p p-Indicator">}}</span>
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">tool</span><span class="p">:</span><span class="w"> </span><span class="nv">send_confirmation</span><span class="p p-Indicator">}</span>
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transcript</span>
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="w">    </span><span class="nt">max_turns</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">10</span>
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="nt">tracked_metrics</span><span class="p">:</span>
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">transcript</span>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a><span class="w">    </span><span class="nt">metrics</span><span class="p">:</span>
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">n_turns</span>
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">n_toolcalls</span>
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">n_total_tokens</span>
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">latency</span>
+</span><span id="__span-1-26"><a id="__codelineno-1-26" name="__codelineno-1-26" href="#__codelineno-1-26"></a><span class="w">    </span><span class="nt">metrics</span><span class="p">:</span>
+</span><span id="__span-1-27"><a id="__codelineno-1-27" name="__codelineno-1-27" href="#__codelineno-1-27"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">time_to_first_token</span>
+</span><span id="__span-1-28"><a id="__codelineno-1-28" name="__codelineno-1-28" href="#__codelineno-1-28"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">output_tokens_per_sec</span>
+</span><span id="__span-1-29"><a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">time_to_last_token</span>
+</span></code></pre></div>
+<p>和编程 Agent 的例子一样，这里展示多种打分器类型只是为了演示。实践中，对话 Agent 评估通常用基于模型的打分器同时评估沟通质量和目标完成度，因为许多任务（比如回答问题）可能存在多个"正确"解法。</p>
+<h3 id="评估研究-agent">评估研究 Agent<a class="headerlink" href="#评估研究-agent" title="Permanent link">&para;</a></h3>
+<p><strong>研究 Agent</strong>收集、综合、分析信息，产出答案或报告等成果。与有单元测试提供二元通过/失败信号的编程 Agent 不同，研究质量只能相对于任务来评判。什么算"全面"、什么算"来源可靠"、甚至什么算"正确"，都取决于语境：市场扫描、收购尽职调查和科学报告各有各的标准。</p>
+<p>研究评估面临独特挑战：专家可能对一份综述是否全面意见不一；参照内容不断变化导致 ground truth 随之漂移；更长、更开放式的产出留下了更多犯错空间。例如 <a href="http://arxiv.org/abs/2504.12516">BrowseComp</a> 这样的基准，测试 AI Agent 能否在开放网络的大海里捞针——问题被设计成"容易验证、难以解答"。</p>
+<p>构建研究 Agent 评估的一个策略是组合多种打分器：有据性（groundedness）检查验证论断确有检索到的来源支撑；覆盖度（coverage）检查定义好答案必须包含的关键事实；来源质量（source quality）检查确认所参考的来源具有权威性，而不仅仅是最先检索到的。对有客观正确答案的任务（"X 公司第三季度营收是多少？"），精确匹配即可。LLM 既可以标记无据论断和覆盖缺口，也可以评判开放式综述的连贯性与完整性。</p>
+<p>鉴于研究质量的主观性，要有效地为这类 Agent 打分，基于 LLM 的评分细则应当频繁地与专家人工判断做校准。</p>
+<h3 id="computer-use计算机操作agent">Computer use（计算机操作）Agent<a class="headerlink" href="#computer-use计算机操作agent" title="Permanent link">&para;</a></h3>
+<p><strong>Computer use Agent</strong>通过与人类相同的界面与软件交互——截图、鼠标点击、键盘输入、滚动——而不是通过 API 或代码执行。它们可以使用任何带图形用户界面（GUI）的应用，从设计工具到老旧的企业软件。评估要求把 Agent 放进真实或沙箱环境，让它实际操作软件，并检查是否达成了预期结果。例如，<a href="https://arxiv.org/abs/2307.13854">WebArena</a> 测试基于浏览器的任务：用 URL 和页面状态检查来验证 Agent 导航正确，对修改数据的任务则用后端状态验证（确认订单真的下了单，而不是仅仅出现了确认页）。<a href="https://os-world.github.io/">OSWorld</a> 将范围扩展到完整的操作系统控制，评估脚本在任务完成后检查多种工件：文件系统状态、应用配置、数据库内容、UI 元素属性。</p>
+<p>浏览器操作 Agent 需要在 token 效率与延迟之间取得平衡。基于 DOM 的交互执行快但耗 token 多；基于截图的交互慢一些但更省 token。例如，让 Claude 总结一篇维基百科文章时，从 DOM 提取文本更高效；而在亚马逊上找一款新笔记本电脑包时，截图反而更高效（因为提取整个 DOM 太耗 token）。在我们的 Claude for Chrome 产品中，我们开发了评估来检查 Agent 是否为每种情境选择了正确的工具，这让我们能更快、更准确地完成浏览器任务。</p>
+<h3 id="如何看待-agent-评估中的非确定性">如何看待 Agent 评估中的非确定性<a class="headerlink" href="#如何看待-agent-评估中的非确定性" title="Permanent link">&para;</a></h3>
+<p>无论哪种 Agent，其行为在每次运行间都有差异，这让评估结果比表面上更难解读。每个任务都有自己的成功率——某个任务可能是 90%，另一个是 50%——一次评估运行中通过的任务，下一次可能失败。有时我们真正想测的，是 Agent 对某任务成功的<em>频率</em>（试验中的比例）。</p>
+<p>两个指标有助于刻画这种细微差别：</p>
+<p><a href="https://proceedings.neurips.cc/paper/2019/file/7298332f04ac004a0ca44cc69ecf6f6b-Paper.pdf"><strong>pass@k</strong></a>衡量 Agent 在 <em>k</em> 次尝试中至少得到一次正确解的概率。<em>k</em> 越大，pass@k 越高：更多"射门机会"意味着至少进一球的概率更大。50% 的 pass@1 意味着模型第一次尝试就能完成评估中一半的任务。在编程领域，我们通常最关心 Agent 一次做对——pass@1。而在另一些场景，只要多个解法中有一个行得通，提出多个解法就是有意义的。</p>
+<p><a href="https://arxiv.org/abs/2406.12045"><strong>pass^k</strong></a>衡量 <em>所有 k</em> 次试验都成功的概率。<em>k</em> 越大，pass^k 越低，因为要求更多试验保持一致是更苛刻的标准。如果你的 Agent 单次试验成功率为 75%，跑 3 次试验，则三次全过的概率是 (0.75)³ ≈ 42%。这个指标对面向用户的 Agent 尤为重要——用户期望每次都可靠。</p>
+<p><img alt="pass@k 与 pass^k 随试验次数增加而发散" src="../../assets/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%9A%84Agent%E5%AD%A6%E4%B9%A0/demystifying-evals/03.png" /></p>
+<p><em>pass@k 和 pass^k 随试验次数增加而发散：k=1 时二者相同（都等于单次成功率）；到 k=10 时它们讲述相反的故事——pass@k 逼近 100%，而 pass^k 趋近 0%。</em></p>
+<p>两个指标都有用，用哪个取决于产品需求：对"一次成功即可"的工具用 pass@k，对"必须稳定"的 Agent 用 pass^k。</p>
+<h2 id="从-0-到-1打造优秀-agent-评估的路线图">从 0 到 1：打造优秀 Agent 评估的路线图<a class="headerlink" href="#从-0-到-1打造优秀-agent-评估的路线图" title="Permanent link">&para;</a></h2>
+<p>本节给出我们从一线实践中验证过的建议：如何从零开始，建立值得信任的评估。可以把它当作评估驱动的 Agent 开发路线图：尽早定义成功、清晰度量、持续迭代。</p>
+<h3 id="收集初始评估数据集的任务">收集初始评估数据集的任务<a class="headerlink" href="#收集初始评估数据集的任务" title="Permanent link">&para;</a></h3>
+<p><strong>第 0 步：尽早开始</strong></p>
+<p>我们看到很多团队推迟构建评估，因为他们以为需要几百个任务。实际上，从真实失败中提炼 20-50 个简单任务就是一个绝佳的起点。毕竟在 Agent 开发早期，每次系统改动通常都有清晰、显著的影响，这种大效应量意味着小样本就够用。更成熟的 Agent 可能需要更大、更难的评估来探测更小的效应，但开头最好采用二八法则。拖得越久，评估越难建。早期，产品需求可以自然转化为测试用例；拖太久，你就得从线上系统反推成功标准了。</p>
+<p><strong>第 1 步：从你已经在手动测试的内容开始</strong></p>
+<p>从开发中你本来就做的手动检查开始——每次发布前验证的行为、终端用户常试的任务。如果已经上线，去看看 bug 跟踪系统和支持工单队列。把用户报告的失败转化为测试用例，能确保你的套件反映真实用法；按用户影响排序，能把精力投在刀刃上。</p>
+<p><strong>第 2 步：编写无歧义、带参考解答的任务</strong></p>
+<p>把任务质量做对比想象中难得多。一个好的任务是：两位领域专家独立评判会得出相同的通过/失败结论。他们自己能通过这道任务吗？如果不能，任务就需要打磨。任务规格中的歧义会变成指标中的噪声。基于模型的打分器标准也是如此：含糊的评分细则产出不一致的判断。</p>
+<p>每个任务都必须对一个正确遵循指令的 Agent 来说可通过。这一点可能很微妙。例如，对 Terminal-Bench 的审计发现：如果任务要求 Agent 写一个脚本却没指定文件路径，而测试又假设了某个特定路径，Agent 可能无辜失败。打分器检查的一切都应在任务描述中讲清楚；Agent 不应因规格含糊而失败。对前沿模型而言，多次试验全部失败（即 0% pass@100）最常见的信号是任务本身有问题，而不是模型不行——这是让你重新检查任务规格和打分器的警示。对每个任务，最好创建一个参考解答：一个已知能通过所有打分器的输出。这既证明任务可解，也验证了打分器配置正确。</p>
+<p><strong>第 3 步：构建平衡的问题集</strong></p>
+<p>既要测某行为<em>应该</em>发生的情形，也要测它<em>不应该</em>发生的情形。单边的评估会导致单边的优化。例如，只测试"该搜索时是否搜索"，你可能得到一个几乎什么都搜索的 Agent。尽量避免<a href="https://developers.google.com/machine-learning/crash-course/overfitting/imbalanced-datasets">类别不平衡</a>的评估。我们在为 <a href="https://claude.ai">Claude.ai</a> 的网络搜索构建评估时，就亲身学到了这一点：难点在于防止模型在不该搜索时搜索，同时保留它在合适时机做深度研究的能力。团队为此构建了双向覆盖的评估：模型应该搜索的查询（如查天气）和模型应该凭已有知识作答的查询（如"谁创办了苹果？"）。在欠触发（该搜不搜）与过触发（不该搜却搜）之间找到正确平衡非常困难，对提示词和评估都经历多轮打磨才达成。随着更多示例问题出现，我们会继续补充评估、提升覆盖率。</p>
+<h3 id="设计评估框架与打分器">设计评估框架与打分器<a class="headerlink" href="#设计评估框架与打分器" title="Permanent link">&para;</a></h3>
+<p><strong>第 4 步：构建评估框架，保证环境稳健稳定</strong></p>
+<p>评估中的 Agent 必须与生产中的 Agent 表现基本一致，而且环境本身不能引入额外噪声。每次试验都应当"隔离"——从干净环境启动。运行之间不必要的共享状态（残留文件、缓存数据、资源耗尽）会因为基础设施不稳定而非 Agent 性能导致相关性失败。共享状态还可能虚假地抬高表现——例如在某个内部评估中我们发现，Claude 通过查看先前试验留下的 git 历史，在某些任务上占了不公平的优势。如果多个不同试验因环境的同一限制（比如 CPU 内存不足）而失败，这些试验就不是独立的，因为它们受同一因素影响，评估结果对 Agent 性能的度量也就不可靠了。</p>
+<p><strong>第 5 步：用心设计打分器</strong></p>
+<p>如前所述，出色的评估设计在于为 Agent 和任务挑选最合适的打分器。我们的建议是：尽可能用确定性打分器，必要时或需要额外灵活性时用 LLM 打分器，谨慎地引入人工打分做补充验证。</p>
+<p>有一种常见的冲动，是要检查 Agent 是否严格按特定步骤行事，比如按正确顺序调用一串工具。我们发现这种做法过于死板，会产生脆弱的测试，因为 Agent 经常能找到评估设计者未曾预料的合法解法。为了不无谓地惩罚创造性，更好的做法通常是给 Agent 的<em>产出</em>打分，而不是它走过的<em>路径</em>。</p>
+<p>对包含多个组成部分的任务，要设置部分得分（partial credit）。一个正确识别了问题、核实了客户身份、却没能完成退款处理的客服 Agent，明显比一上来就失败的 Agent 好得多。结果中应当体现这种成功的连续谱。</p>
+<p>模型打分的准确性往往需要仔细迭代验证。LLM-as-judge 打分器应与人类专家紧密校准，才能确信人工评分与模型评分之间差异很小。为避免幻觉，要给 LLM 留退路，例如指示它在信息不足时返回"Unknown"。还可以为任务的每个维度制定清晰、结构化的评分细则，然后用独立的 LLM 裁判分别给每个维度打分，而不是让一个裁判打所有维度。系统稳健之后，只需偶尔进行人工审查即可。</p>
+<p>有些评估存在隐蔽的失败模式：即使 Agent 表现良好得分也低——因为打分 bug、Agent 框架限制或任务歧义导致 Agent 无法解题。即使是成熟团队也可能漏掉这类问题。例如，<a href="https://x.com/sayashk/status/1996334941832089732?s=46&amp;t=c5pEvnVdVbMkcR_rcCHplg">Opus 4.5 在 CORE-Bench 上最初只得 42%</a>，直到一位 Anthropic 研究员发现了多个问题：打分过于死板——期望答案是 "96.124991…" 时会给 "96.12" 判错；任务规格含糊；以及根本不可能精确复现的随机性任务。修复 bug 并放宽框架约束后，Opus 4.5 的分数跳升到 95%。类似地，<a href="https://x.com/metr_evals/status/2001473506442375645?s=46">METR 发现</a>其时间视野基准中有几个配置错误的任务：要求 Agent 优化到达到的分数阈值，打分却要求超过该阈值——这惩罚了遵照指令的模型（包括 Claude），而无视既定目标的模型反而得分更高。仔细复查任务和打分器有助于避免这类问题。</p>
+<p>要让打分器能防绕过、防作弊。Agent 不应能轻易"骗过"评估。任务和打分器的设计应确保：通过评估必须真正解决问题，而不是利用未预期的漏洞。</p>
+<h3 id="长期维护与使用评估">长期维护与使用评估<a class="headerlink" href="#长期维护与使用评估" title="Permanent link">&para;</a></h3>
+<p><strong>第 6 步：检查对话记录</strong></p>
+<p>不去阅读大量试验的对话记录和评分，你就无法知道打分器是否工作良好。在 Anthropic，我们投入资源开发了查看评估对话记录的工具，并定期花时间阅读它们。当某个任务失败时，对话记录能告诉你：是 Agent 真犯了错，还是打分器误杀了合法解法。它还经常揭示关于 Agent 行为和评估行为的重要细节。</p>
+<p>失败应当让人觉得"公平"：能清楚看出 Agent 错在哪、为什么错。当分数不涨时，我们需要确信原因在于 Agent 表现，而非评估本身。阅读对话记录正是验证评估是否在度量真正重要之物的方法，也是 Agent 开发的一项关键技能。</p>
+<p><strong>第 7 步：警惕能力评估饱和</strong></p>
+<p>一个已经 100% 通过的评估只能监控回归，不再提供改进信号。当 Agent 通过了所有可解任务时，就发生了<strong>评估饱和（eval saturation）</strong>，再无提升空间。例如 SWE-Bench Verified 的分数今年从 30% 起步，而前沿模型现已逼近 80% 以上的饱和区。随着评估接近饱和，进步也会显得变慢，因为剩下的都是最难的任务。这会让结果具有欺骗性：巨大的能力提升只体现为分数上的微小增幅。例如，代码评审初创公司 <a href="https://www.qodo.ai/">Qodo</a> 起初对 Opus 4.5 不以为然，因为他们的一次性编程评估捕捉不到 Agent 在更长、更复杂任务上的增益。随后他们开发了新的 agentic 评估框架，进展图景立刻清晰得多。</p>
+<p>作为一条规则：在有人深入评估细节、阅读一些对话记录之前，我们不会轻信评估分数。如果打分不公平、任务含糊、合法解法被惩罚、或框架限制了模型，评估就应该修订。</p>
+<p><strong>第 8 步：通过开放贡献与维护保持评估套件长期健康</strong></p>
+<p>评估套件是一个活的产物，需要持续关注和明确归属才能保持有用。</p>
+<p>在 Anthropic，我们试验过多种评估维护方式。最有效的是：设立专门的评估团队负责核心基础设施，而大多数评估任务由领域专家和产品团队贡献，评估也由他们自己运行。</p>
+<p>对 AI 产品团队而言，拥有并迭代评估应当像维护单元测试一样例行。团队可能在早期测试中"看起来能用"的 AI 功能上浪费数周，结果却栽在未曾言明的预期上——而设计良好的评估本可以早早暴露这些预期。定义评估任务，是压力测试产品需求是否具体到可以动工的最佳方式之一。</p>
+<p>我们建议践行评估驱动开发（eval-driven development）：在 Agent 还做不到某能力之前，先建好定义该能力的评估，然后迭代直到 Agent 表现出色。在内部，我们经常构建今天"勉强可用"、但押注几个月后模型能力的功能。起点通过率很低的能力评估能让这种押注显性化。当新模型发布时，跑一遍套件就能迅速揭示哪些押注兑现了。</p>
+<p>最贴近产品需求和用户的人，最有资格定义成功。以当前模型的能力，产品经理、客户成功经理或销售人员已经可以用 Claude Code 以 PR 形式贡献一条评估任务——放手让他们做！更好的做法是主动为他们赋能。</p>
+<p><img alt="创建有效评估的流程" src="../../assets/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%9A%84Agent%E5%AD%A6%E4%B9%A0/demystifying-evals/04.png" /></p>
+<p><em>创建有效评估的过程。</em></p>
+<h2 id="评估与其他方法如何配合对-agent-的全面理解">评估与其他方法如何配合：对 Agent 的全面理解<a class="headerlink" href="#评估与其他方法如何配合对-agent-的全面理解" title="Permanent link">&para;</a></h2>
+<p>自动化评估可以在不影响真实用户、不部署到生产的情况下对 Agent 跑上千个任务。但这只是理解 Agent 性能的众多方法之一。完整的图景还应包括：生产监控、用户反馈、A/B 测试、人工对话记录审查，以及系统化的人工评估。</p>
+<p><strong>理解 AI Agent 性能的方法总览</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>自动化评估</strong>（不经真实用户、以编程方式运行测试）</td>
+<td>迭代更快；完全可复现；不影响用户；可挂在每次提交上运行；无需生产部署即可规模化测试各种场景</td>
+<td>构建需要更多前期投入；随产品与模型演化需要持续维护以防漂移；若与真实使用模式不符，可能造成虚假信心</td>
+</tr>
+<tr>
+<td><strong>生产监控</strong>（跟踪线上系统的指标与错误）</td>
+<td>揭示大规模的真实用户行为；捕捉合成评估漏掉的问题；提供 Agent 实际表现的 ground truth</td>
+<td>被动——问题先触达用户才会被你知道；信号可能噪声大；需要投入埋点 instrumentation；缺少用于打分的 ground truth</td>
+</tr>
+<tr>
+<td><strong>A/B 测试</strong>（用真实用户流量对比不同版本）</td>
+<td>度量真实用户结果（留存、任务完成）；控制混杂因素；可规模化、系统化</td>
+<td>慢——达到统计显著需要数天或数周，且需要足够流量；只能测已部署的改动；无法通读对话记录时，对指标变化背后的"为什么"信号较弱</td>
+</tr>
+<tr>
+<td><strong>用户反馈</strong>（点踩、bug 报告等显式信号）</td>
+<td>暴露你未曾预料的问题；自带真实人类的真实案例；反馈常与产品目标相关</td>
+<td>稀疏且自我选择；偏向严重问题；用户很少解释失败<em>原因</em>；不自动化；主要依赖用户发现问题会伤害用户体验</td>
+</tr>
+<tr>
+<td><strong>人工对话记录审查</strong>（人类通读 Agent 对话）</td>
+<td>建立对失败模式的直觉；捕捉自动检查漏掉的细微质量问题；帮助校准"好"的标准、掌握细节</td>
+<td>耗时；无法规模化；覆盖不一致；审查者疲劳或轮换影响信号质量；通常只有定性信号，缺乏清晰的定量打分</td>
+</tr>
+<tr>
+<td><strong>系统化人工研究</strong>（受训评审者对 Agent 输出结构化打分）</td>
+<td>多位人类评审的金标准质量判断；能处理主观或含糊任务；为改进基于模型的打分器提供信号</td>
+<td>相对昂贵、周转慢；难以频繁开展；评审者间分歧需要调和；复杂领域（法律、金融、医疗）需要专家执行研究</td>
+</tr>
+</tbody>
+</table>
+<p>这些方法对应 Agent 开发的不同阶段。自动化评估在上线前和 CI/CD 中尤其有用——每次 Agent 改动和模型升级都运行，作为质量问题的第一道防线。生产监控在上线后接手，检测分布漂移和未曾预料的真实故障。A/B 测试在流量充足后验证重大改动。用户反馈和对话记录审查则是持续进行的补漏实践：反馈随时分诊，对话记录每周抽样阅读，必要时深挖。系统化人工研究留给 LLM 打分器的校准，以及在人类共识作为参照标准的主观输出评估。</p>
+<p><img alt="瑞士奶酪模型：多层方法互相补位" src="../../assets/%E4%BB%8E%E9%9B%B6%E5%BC%80%E5%A7%8B%E7%9A%84Agent%E5%AD%A6%E4%B9%A0/demystifying-evals/05.png" /></p>
+<p><em>就像安全工程中的<a href="https://en.wikipedia.org/wiki/Swiss_cheese_model">瑞士奶酪模型（Swiss Cheese Model）</a>：没有单一评估层能抓住所有问题，但多种方法组合起来，漏过一层的故障会被另一层捕获。</em></p>
+<p>最有效的团队会组合使用这些方法：自动化评估驱动快速迭代，生产监控提供 ground truth，定期人工审查用于校准。</p>
+<h2 id="结语">结语<a class="headerlink" href="#结语" title="Permanent link">&para;</a></h2>
+<p>没有评估的团队会陷进被动循环：修好一个故障、制造另一个，分不清真实回退与噪声。尽早投入评估的团队则收获相反的局面：开发不断加速——失败变成测试用例，测试用例防止回归，指标取代猜测。评估给整个团队指明一座清晰可攀的山，把"Agent 感觉变差了"变成可执行的事项。它的价值是复利式的——前提是你把评估当作核心组件，而不是事后的补充。</p>
+<p>具体模式因 Agent 类型而异，但本文所述的基本原则是不变的。尽早开始，别等待完美的套件；从你看到的失败中提炼真实任务；定义无歧义、稳健的成功标准；用心设计打分器并组合多种类型；确保任务对模型足够难；持续迭代评估、提升信噪比。去读对话记录！</p>
+<p>AI Agent 评估仍是一个年轻、快速演化的领域。随着 Agent 承担更长的任务、在多 Agent 系统中协作、处理日益主观的工作，我们的技术也必须随之进化。我们会随着认知的加深持续分享最佳实践。</p>
+<h2 id="附录评估框架">附录：评估框架<a class="headerlink" href="#附录评估框架" title="Permanent link">&para;</a></h2>
+<p>若干开源和商业框架可以帮助团队落地 Agent 评估，而不必从零搭建基础设施。选择哪个取决于你的 Agent 类型、现有技术栈，以及你需要离线评估、生产可观测性还是两者兼需。</p>
+<p><a href="https://harborframework.com/">Harbor</a> 专为在容器化环境中运行 Agent 而设计，具备跨云服务商规模化运行试验的基础设施，以及定义任务与打分器的标准化格式。Terminal-Bench 2.0 等流行基准就通过 Harbor 注册中心分发，让你能轻松地把成熟基准和自定义评估套件放在一起运行。</p>
+<p><a href="https://www.braintrust.dev/">Braintrust</a> 是一个把离线评估与生产可观测性、实验跟踪结合起来的平台——适合既要在开发期迭代、又要在生产监控质量的团队。其 <code>autoevals</code> 库内置了事实性、相关性等常见维度的现成评分器（scorer）。</p>
+<p><a href="https://docs.langchain.com/langsmith/evaluation">LangSmith</a> 提供链路追踪（tracing）、离线与在线评估和数据集管理，并与 LangChain 生态深度集成。<a href="https://langfuse.com/">Langfuse</a> 提供类似能力，作为可自托管的开源替代，适合有数据驻留要求的团队。</p>
+<p><a href="https://arize.com/">Arize</a> 提供开源平台 Phoenix（用于 LLM 追踪、调试与离线/在线评估），以及在其之上扩展规模化、优化与监控能力的 SaaS 产品 AX。</p>
+<p>许多团队会组合多个工具、自研评估框架，或者干脆从简单的评估脚本起步。我们的体会是：框架在加速进度和标准化方面很有价值，但它们的价值上限取决于你喂给它们的评估任务。最好的做法通常是快速选一个契合你工作流的框架，然后把精力投在评估本身——打磨高质量的测试用例和打分器。</p>
+<h2 id="作者与致谢">作者与致谢<a class="headerlink" href="#作者与致谢" title="Permanent link">&para;</a></h2>
+<h3 id="致谢">致谢<a class="headerlink" href="#致谢" title="Permanent link">&para;</a></h3>
+<p>本文由 Mikaela Grace、Jeremy Hadfield、Rodrigo Olivares 和 Jiri De Jonghe 撰写。感谢 David Hershey、Gian Segato、Mike Merrill、Alex Shaw、Nicholas Carlini、Ethan Dixon、Pedram Navid、Jake Eaton、Alyssa Baum、Lina Tawfik、Karen Zhou、Alexander Bricken、Sam Kennedy、Robert Ying 及其他同事的贡献。特别感谢与我们在评估上协作过的客户与合作伙伴——iGent、Cognition、Bolt、Sierra、Vals.ai、Macroscope、PromptLayer、Stripe、Shopify、Terminal Bench 团队等。本作品凝聚了多个团队的集体努力，正是他们共同推动了 Anthropic 评估实践的发展。</p>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../08-effective-harnesses/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 08 AN-effective-harnesses">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                08 AN-effective-harnesses
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../10-claude-code-sandboxing/" class="md-footer__link md-footer__link--next" aria-label="下一页: 10 AN-claude-code-sandboxing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                10 AN-claude-code-sandboxing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 ScscriptriPt
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/ScscriptriPt/" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.instant.prefetch", "navigation.instant.progress", "navigation.tabs", "navigation.tabs.sticky", "navigation.indexes", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.code.select"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../javascripts/blog-sidebar.js"></script>
+      
+        <script src="../../javascripts/external-links.js"></script>
+      
+    
+  </body>
+</html>

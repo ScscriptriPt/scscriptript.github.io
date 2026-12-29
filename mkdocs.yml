@@ -8,7 +8,7 @@ theme:
   language: zh
   logo: assets/avatar.jpg
   favicon: assets/avatar.jpg
-  # 不使用 Google Fonts（大陆访问不可达）：JetBrains Mono 由 stylesheets/custom.css 本地自托管，
+  # JetBrains Mono 由 stylesheets/custom.css 本地自托管，
   # 中文回退到系统 CJK 字体
   font: false
 
@@ -100,10 +100,13 @@ plugins:
 # 要上架某篇时，删掉对应行并把它加进 nav 即可。
 exclude_docs: |
   README.md
-  缺德时代/智商下线/傻子与达克效应.md
   AGI时代/AI妙用——不只是coding/1-管理你的系统.md
   安全时代/**
   assets/安全时代/**
+  从0开始的车联网学习/**
+  assets/从0开始的车联网学习/**
+  缺德时代/智商下线/**
+  缺德时代/赛博民俗/**
   blog/posts/无法抵达的潮流/AI渗透吗.md
   从零开始的Agent学习/practical-guide.md
   从零开始的Agent学习/building-agents.md
@@ -120,6 +123,9 @@ nav:
   - About Me: About-Me.md
   - Blog:
       - blog/index.md
+  - EE-Arc:
+      - EE-Arc/index.md
+      - EE-硬件部分: EE-Arc/EE-HardWare-Finished.md
   - AGI时代:
       - AGI时代/index.md
       - 未来已来: 
@@ -147,7 +153,7 @@ nav:
           - 达里奥与拒绝的艺术: AGI时代/厂商行为艺术/Anthropic/达里奥的拒绝艺术.md
       - AI 与大模型: AGI时代/AI与大模型.md
   - 缺德时代:
-      - 介绍 && 警告: 缺德时代/正文前介绍和警告.md
+      - Intro & Warning: 缺德时代/正文前介绍和警告.md
       - 人生中浪费的一天: 缺德时代/我人生中浪费的每一天.md
       - 地狱笑话:
           - intro: 缺德时代/地狱笑话/index.md
@@ -155,29 +161,22 @@ nav:
           - 整蛊小游戏: 缺德时代/地狱笑话/整蛊小游戏.md
           - 心平气和: 缺德时代/地狱笑话/心平气和.md
           - 2009年的课件: 缺德时代/地狱笑话/2009年的课件.md
-      - 脑袋落地: 
-        - intro: 缺德时代/脑袋落地/index.md
-        - 大创报销: 缺德时代/脑袋落地/大创报销.md
-        - 先富带动后富: 缺德时代/脑袋落地/先富带动后富.md
-        - 深圳——赛博朋克之城: 缺德时代/脑袋落地/深圳——赛博朋克之城.md
-      - 智商下线: 
-        - intro: 缺德时代/智商下线/index.md
-      - 赛博民俗: 
-        - intro: 缺德时代/赛博民俗/index.md
-      - 梗图收容: 
-        - intro: 缺德时代/梗图收容/index.md
+      - 脑袋落地:
+          - intro: 缺德时代/脑袋落地/index.md
+          - 大创报销: 缺德时代/脑袋落地/大创报销.md
+          - 先富带动后富: 缺德时代/脑袋落地/先富带动后富.md
+          - 深圳——赛博朋克之城: 缺德时代/脑袋落地/深圳——赛博朋克之城.md
+      - 梗图收容:
+          - intro: 缺德时代/梗图收容/index.md
   - 计算机时代:
       - 计算机时代/index.md
-      - 资源:
+      - 材料:
           - 计算机时代/资源/index.md
           - 课程与路线: 计算机时代/资源/课程与路线.md
           - TypeScript 短路线与选学资料: 计算机时代/资源/TypeScript 短路线与选学资料.md
           - 文档: 计算机时代/资源/文档.md
           - 工具: 计算机时代/资源/工具.md
           - 开发工具与框架: 计算机时代/资源/开发工具与框架.md
-  - 从0开始的车联网学习:
-      - 从0开始的车联网学习/index.md
-      - python-can 库说明: 从0开始的车联网学习/python-can库说明.md
   - 从零开始的Agent学习:
       - 从零开始的Agent学习/index.md
       - 00 Agent 开发与应用开发学习路线:
@@ -217,8 +216,15 @@ extra_javascript:
   - javascripts/external-links.js
 
 markdown_extensions:
+  - admonition
   - attr_list
   - md_in_html
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
   # 代码块语法高亮：Pygments 生成 span，配色由 stylesheets/custom.css 里
   # 的 --md-code-hl-* 变量控制（Catppuccin 映射）。superfences 负责围栏代码块
   - pymdownx.highlight:
